@@ -1,0 +1,571 @@
+﻿[20:54:39] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=1 START pick=ENTITY target=37 sprint=false spectator=false
+[20:54:39] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=1 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:54:39] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=1 attack=0 GAME_MODE_ATTACK target=37
+[20:54:39] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=1 attack=1 PLAYER_ATTACK_HEAD target=37 sprint=false onGround=true
+[20:54:39] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=1 attack=1 COOLDOWN partialTick=0.5 scale=1.0
+[20:54:39] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=1 attack=1 COOLDOWN partialTick=0.5 scale=1.0
+[20:54:39] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=1 attack=1 CRITICAL_CHECK target=37 result=false
+[20:54:39] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=1 attack=1 SWEEP_CHECK cooldownPassed=true critical=false knockback=false result=false
+[20:54:39] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=1 attack=1 ATTACK_SOUND id=minecraft:entity.player.attack.nodamage
+[20:54:39] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=1 attack=1 PLAYER_ATTACK_RETURN target=37
+[20:54:39] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=1 attack=0 SWING hand=MAIN_HAND
+[20:54:39] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=1 END startAttackReturn=false
+[20:54:39] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] DAMAGE_OBSERVED localSource=true target=37 direct=46
+[20:54:54] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=2 START pick=ENTITY target=37 sprint=true spectator=false
+[20:54:54] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=2 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:54:54] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=2 attack=0 GAME_MODE_ATTACK target=37
+[20:54:54] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=2 attack=2 PLAYER_ATTACK_HEAD target=37 sprint=true onGround=true
+[20:54:54] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=2 attack=2 COOLDOWN partialTick=0.5 scale=1.0
+[20:54:54] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=2 attack=2 COOLDOWN partialTick=0.5 scale=1.0
+[20:54:54] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=2 attack=2 ATTACK_SOUND id=minecraft:entity.player.attack.knockback
+[20:54:54] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=2 attack=2 CRITICAL_CHECK target=37 result=false
+[20:54:54] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=2 attack=2 SWEEP_CHECK cooldownPassed=true critical=false knockback=true result=false
+[20:54:54] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=2 attack=2 ATTACK_SOUND id=minecraft:entity.player.attack.nodamage
+[20:54:54] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=2 attack=2 PLAYER_ATTACK_RETURN target=37
+[20:54:54] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=2 attack=0 SWING hand=MAIN_HAND
+[20:54:54] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=2 END startAttackReturn=false
+[20:54:54] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] DAMAGE_OBSERVED localSource=true target=37 direct=46
+[20:54:57] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=3 START pick=ENTITY target=37 sprint=false spectator=false
+[20:54:57] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=3 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:54:57] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=3 attack=0 GAME_MODE_ATTACK target=37
+[20:54:57] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=3 attack=3 PLAYER_ATTACK_HEAD target=37 sprint=false onGround=false
+[20:54:57] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=3 attack=3 COOLDOWN partialTick=0.5 scale=1.0
+[20:54:57] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=3 attack=3 COOLDOWN partialTick=0.5 scale=1.0
+[20:54:57] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=3 attack=3 CRITICAL_CHECK target=37 result=true
+[20:54:57] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=3 attack=3 SWEEP_CHECK cooldownPassed=true critical=true knockback=false result=false
+[20:54:57] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=3 attack=3 ATTACK_SOUND id=minecraft:entity.player.attack.nodamage
+[20:54:57] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=3 attack=3 PLAYER_ATTACK_RETURN target=37
+[20:54:57] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=3 attack=0 SWING hand=MAIN_HAND
+[20:54:57] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=3 END startAttackReturn=false
+[20:54:57] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] DAMAGE_OBSERVED localSource=true target=37 direct=46
+[20:55:00] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=4 START pick=ENTITY target=37 sprint=false spectator=false
+[20:55:00] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=4 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:00] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=4 attack=0 GAME_MODE_ATTACK target=37
+[20:55:00] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=4 attack=4 PLAYER_ATTACK_HEAD target=37 sprint=false onGround=false
+[20:55:00] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=4 attack=4 COOLDOWN partialTick=0.5 scale=1.0
+[20:55:00] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=4 attack=4 COOLDOWN partialTick=0.5 scale=1.0
+[20:55:00] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=4 attack=4 CRITICAL_CHECK target=37 result=true
+[20:55:00] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=4 attack=4 SWEEP_CHECK cooldownPassed=true critical=true knockback=false result=false
+[20:55:00] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=4 attack=4 ATTACK_SOUND id=minecraft:entity.player.attack.nodamage
+[20:55:00] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=4 attack=4 PLAYER_ATTACK_RETURN target=37
+[20:55:00] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=4 attack=0 SWING hand=MAIN_HAND
+[20:55:00] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=4 END startAttackReturn=false
+[20:55:00] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] DAMAGE_OBSERVED localSource=true target=37 direct=46
+[20:55:03] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=5 START pick=ENTITY target=37 sprint=false spectator=false
+[20:55:03] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=5 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:03] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=5 attack=0 GAME_MODE_ATTACK target=37
+[20:55:03] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=5 attack=5 PLAYER_ATTACK_HEAD target=37 sprint=false onGround=true
+[20:55:03] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=5 attack=5 COOLDOWN partialTick=0.5 scale=1.0
+[20:55:03] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=5 attack=5 COOLDOWN partialTick=0.5 scale=1.0
+[20:55:03] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=5 attack=5 CRITICAL_CHECK target=37 result=false
+[20:55:03] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=5 attack=5 SWEEP_CHECK cooldownPassed=true critical=false knockback=false result=true
+[20:55:03] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=5 attack=5 ATTACK_SOUND id=minecraft:entity.player.attack.nodamage
+[20:55:03] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=5 attack=5 PLAYER_ATTACK_RETURN target=37
+[20:55:03] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=5 attack=0 SWING hand=MAIN_HAND
+[20:55:03] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=5 END startAttackReturn=false
+[20:55:03] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] DAMAGE_OBSERVED localSource=true target=37 direct=46
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=6 START pick=ENTITY target=37 sprint=false spectator=false
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=6 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=6 attack=0 GAME_MODE_ATTACK target=37
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=6 attack=6 PLAYER_ATTACK_HEAD target=37 sprint=false onGround=true
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=6 attack=6 COOLDOWN partialTick=0.5 scale=1.0
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=6 attack=6 COOLDOWN partialTick=0.5 scale=1.0
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=6 attack=6 CRITICAL_CHECK target=37 result=false
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=6 attack=6 SWEEP_CHECK cooldownPassed=true critical=false knockback=false result=false
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=6 attack=6 ATTACK_SOUND id=minecraft:entity.player.attack.nodamage
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=6 attack=6 PLAYER_ATTACK_RETURN target=37
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=6 attack=0 SWING hand=MAIN_HAND
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=6 END startAttackReturn=false
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] DAMAGE_OBSERVED localSource=true target=37 direct=46
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=7 START pick=ENTITY target=37 sprint=false spectator=false
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=7 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=7 attack=0 GAME_MODE_ATTACK target=37
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=7 attack=7 PLAYER_ATTACK_HEAD target=37 sprint=false onGround=true
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=7 attack=7 COOLDOWN partialTick=0.5 scale=0.37999997
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=7 attack=7 COOLDOWN partialTick=0.5 scale=0.37999997
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=7 attack=7 SWEEP_CHECK cooldownPassed=false critical=false knockback=false result=false
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=7 attack=7 ATTACK_SOUND id=minecraft:entity.player.attack.nodamage
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=7 attack=7 PLAYER_ATTACK_RETURN target=37
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=7 attack=0 SWING hand=MAIN_HAND
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=7 END startAttackReturn=false
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=8 START pick=ENTITY target=37 sprint=false spectator=false
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=8 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=8 attack=0 GAME_MODE_ATTACK target=37
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=8 attack=8 PLAYER_ATTACK_HEAD target=37 sprint=false onGround=true
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=8 attack=8 COOLDOWN partialTick=0.5 scale=0.13999999
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=8 attack=8 COOLDOWN partialTick=0.5 scale=0.13999999
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=8 attack=8 SWEEP_CHECK cooldownPassed=false critical=false knockback=false result=false
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=8 attack=8 ATTACK_SOUND id=minecraft:entity.player.attack.nodamage
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=8 attack=8 PLAYER_ATTACK_RETURN target=37
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=8 attack=0 SWING hand=MAIN_HAND
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=8 END startAttackReturn=false
+[20:55:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] DAMAGE_OBSERVED localSource=true target=37 direct=46
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=9 START pick=ENTITY target=37 sprint=false spectator=false
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=9 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=9 attack=0 GAME_MODE_ATTACK target=37
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=9 attack=9 PLAYER_ATTACK_HEAD target=37 sprint=false onGround=true
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=9 attack=9 COOLDOWN partialTick=0.5 scale=0.21999998
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=9 attack=9 COOLDOWN partialTick=0.5 scale=0.21999998
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=9 attack=9 SWEEP_CHECK cooldownPassed=false critical=false knockback=false result=false
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=9 attack=9 ATTACK_SOUND id=minecraft:entity.player.attack.nodamage
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=9 attack=9 PLAYER_ATTACK_RETURN target=37
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=9 attack=0 SWING hand=MAIN_HAND
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=9 END startAttackReturn=false
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=10 START pick=ENTITY target=37 sprint=false spectator=false
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=10 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=10 attack=0 GAME_MODE_ATTACK target=37
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=10 attack=10 PLAYER_ATTACK_HEAD target=37 sprint=false onGround=true
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=10 attack=10 COOLDOWN partialTick=0.5 scale=0.17999999
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=10 attack=10 COOLDOWN partialTick=0.5 scale=0.17999999
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=10 attack=10 SWEEP_CHECK cooldownPassed=false critical=false knockback=false result=false
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=10 attack=10 ATTACK_SOUND id=minecraft:entity.player.attack.nodamage
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=10 attack=10 PLAYER_ATTACK_RETURN target=37
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=10 attack=0 SWING hand=MAIN_HAND
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=10 END startAttackReturn=false
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=11 START pick=ENTITY target=37 sprint=false spectator=false
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=11 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=11 attack=0 GAME_MODE_ATTACK target=37
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=11 attack=11 PLAYER_ATTACK_HEAD target=37 sprint=false onGround=true
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=11 attack=11 COOLDOWN partialTick=0.5 scale=0.13999999
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=11 attack=11 COOLDOWN partialTick=0.5 scale=0.13999999
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=11 attack=11 SWEEP_CHECK cooldownPassed=false critical=false knockback=false result=false
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=11 attack=11 ATTACK_SOUND id=minecraft:entity.player.attack.nodamage
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=11 attack=11 PLAYER_ATTACK_RETURN target=37
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=11 attack=0 SWING hand=MAIN_HAND
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=11 END startAttackReturn=false
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] DAMAGE_OBSERVED localSource=true target=37 direct=46
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=12 START pick=ENTITY target=37 sprint=false spectator=false
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=12 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=12 attack=0 GAME_MODE_ATTACK target=37
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=12 attack=12 PLAYER_ATTACK_HEAD target=37 sprint=false onGround=true
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=12 attack=12 COOLDOWN partialTick=0.5 scale=0.13999999
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=12 attack=12 COOLDOWN partialTick=0.5 scale=0.13999999
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=12 attack=12 SWEEP_CHECK cooldownPassed=false critical=false knockback=false result=false
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=12 attack=12 ATTACK_SOUND id=minecraft:entity.player.attack.nodamage
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=12 attack=12 PLAYER_ATTACK_RETURN target=37
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=12 attack=0 SWING hand=MAIN_HAND
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=12 END startAttackReturn=false
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=13 START pick=ENTITY target=37 sprint=false spectator=false
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=13 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=13 attack=0 GAME_MODE_ATTACK target=37
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=13 attack=13 PLAYER_ATTACK_HEAD target=37 sprint=false onGround=true
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=13 attack=13 COOLDOWN partialTick=0.5 scale=0.13999999
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=13 attack=13 COOLDOWN partialTick=0.5 scale=0.13999999
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=13 attack=13 SWEEP_CHECK cooldownPassed=false critical=false knockback=false result=false
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=13 attack=13 ATTACK_SOUND id=minecraft:entity.player.attack.nodamage
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=13 attack=13 PLAYER_ATTACK_RETURN target=37
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=13 attack=0 SWING hand=MAIN_HAND
+[20:55:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=13 END startAttackReturn=false
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=14 START pick=ENTITY target=37 sprint=false spectator=false
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=14 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=14 attack=0 GAME_MODE_ATTACK target=37
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=14 attack=14 PLAYER_ATTACK_HEAD target=37 sprint=false onGround=true
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=14 attack=14 COOLDOWN partialTick=0.5 scale=0.17999999
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=14 attack=14 COOLDOWN partialTick=0.5 scale=0.17999999
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=14 attack=14 SWEEP_CHECK cooldownPassed=false critical=false knockback=false result=false
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=14 attack=14 ATTACK_SOUND id=minecraft:entity.player.attack.nodamage
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=14 attack=14 PLAYER_ATTACK_RETURN target=37
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=14 attack=0 SWING hand=MAIN_HAND
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=14 END startAttackReturn=false
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] DAMAGE_OBSERVED localSource=true target=37 direct=46
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=15 START pick=ENTITY target=37 sprint=false spectator=false
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=15 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=15 attack=0 GAME_MODE_ATTACK target=37
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=15 attack=15 PLAYER_ATTACK_HEAD target=37 sprint=false onGround=true
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=15 attack=15 COOLDOWN partialTick=0.5 scale=0.13999999
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=15 attack=15 COOLDOWN partialTick=0.5 scale=0.13999999
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=15 attack=15 SWEEP_CHECK cooldownPassed=false critical=false knockback=false result=false
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=15 attack=15 ATTACK_SOUND id=minecraft:entity.player.attack.nodamage
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=15 attack=15 PLAYER_ATTACK_RETURN target=37
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=15 attack=0 SWING hand=MAIN_HAND
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=15 END startAttackReturn=false
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=16 START pick=ENTITY target=37 sprint=false spectator=false
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=16 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=16 attack=0 GAME_MODE_ATTACK target=37
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=16 attack=16 PLAYER_ATTACK_HEAD target=37 sprint=false onGround=true
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=16 attack=16 COOLDOWN partialTick=0.5 scale=0.45999998
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=16 attack=16 COOLDOWN partialTick=0.5 scale=0.45999998
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=16 attack=16 SWEEP_CHECK cooldownPassed=false critical=false knockback=false result=false
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=16 attack=16 ATTACK_SOUND id=minecraft:entity.player.attack.nodamage
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=16 attack=16 PLAYER_ATTACK_RETURN target=37
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=16 attack=0 SWING hand=MAIN_HAND
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=16 END startAttackReturn=false
+[20:55:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] DAMAGE_OBSERVED localSource=true target=37 direct=46
+[20:55:22] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=17 START pick=ENTITY target=37 sprint=false spectator=false
+[20:55:22] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=17 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:22] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=17 attack=0 GAME_MODE_ATTACK target=37
+[20:55:22] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=17 attack=17 PLAYER_ATTACK_HEAD target=37 sprint=false onGround=true
+[20:55:22] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=17 attack=17 COOLDOWN partialTick=0.5 scale=0.45999998
+[20:55:22] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=17 attack=17 COOLDOWN partialTick=0.5 scale=0.45999998
+[20:55:22] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=17 attack=17 SWEEP_CHECK cooldownPassed=false critical=false knockback=false result=false
+[20:55:22] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=17 attack=17 ATTACK_SOUND id=minecraft:entity.player.attack.nodamage
+[20:55:22] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=17 attack=17 PLAYER_ATTACK_RETURN target=37
+[20:55:22] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=17 attack=0 SWING hand=MAIN_HAND
+[20:55:22] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=17 END startAttackReturn=false
+[20:55:22] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] DAMAGE_OBSERVED localSource=true target=37 direct=46
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=18 START pick=ENTITY target=37 sprint=false spectator=false
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=18 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=18 attack=0 GAME_MODE_ATTACK target=37
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=18 attack=18 PLAYER_ATTACK_HEAD target=37 sprint=false onGround=true
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=18 attack=18 COOLDOWN partialTick=0.5 scale=0.52
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=18 attack=18 COOLDOWN partialTick=0.5 scale=0.52
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=18 attack=18 SWEEP_CHECK cooldownPassed=false critical=false knockback=false result=false
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=18 attack=18 ATTACK_SOUND id=minecraft:entity.player.attack.nodamage
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=18 attack=18 PLAYER_ATTACK_RETURN target=37
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=18 attack=0 SWING hand=MAIN_HAND
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=18 END startAttackReturn=false
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] DAMAGE_OBSERVED localSource=true target=37 direct=46
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=19 START pick=ENTITY target=37 sprint=false spectator=false
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=19 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=19 attack=0 GAME_MODE_ATTACK target=37
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=19 attack=19 PLAYER_ATTACK_HEAD target=37 sprint=false onGround=true
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=19 attack=19 COOLDOWN partialTick=0.5 scale=0.27999997
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=19 attack=19 COOLDOWN partialTick=0.5 scale=0.27999997
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=19 attack=19 SWEEP_CHECK cooldownPassed=false critical=false knockback=false result=false
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=19 attack=19 ATTACK_SOUND id=minecraft:entity.player.attack.nodamage
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=19 attack=19 PLAYER_ATTACK_RETURN target=37
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=19 attack=0 SWING hand=MAIN_HAND
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=19 END startAttackReturn=false
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=20 START pick=ENTITY target=37 sprint=false spectator=false
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=20 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=20 attack=0 GAME_MODE_ATTACK target=37
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=20 attack=20 PLAYER_ATTACK_HEAD target=37 sprint=false onGround=true
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=20 attack=20 COOLDOWN partialTick=0.5 scale=0.35999998
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=20 attack=20 COOLDOWN partialTick=0.5 scale=0.35999998
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=20 attack=20 SWEEP_CHECK cooldownPassed=false critical=false knockback=false result=false
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=20 attack=20 ATTACK_SOUND id=minecraft:entity.player.attack.nodamage
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=20 attack=20 PLAYER_ATTACK_RETURN target=37
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=20 attack=0 SWING hand=MAIN_HAND
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=20 END startAttackReturn=false
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=21 START pick=ENTITY target=37 sprint=false spectator=false
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=21 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=21 attack=0 GAME_MODE_ATTACK target=37
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=21 attack=21 PLAYER_ATTACK_HEAD target=37 sprint=false onGround=true
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=21 attack=21 COOLDOWN partialTick=0.5 scale=0.67999995
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=21 attack=21 COOLDOWN partialTick=0.5 scale=0.67999995
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=21 attack=21 SWEEP_CHECK cooldownPassed=false critical=false knockback=false result=false
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=21 attack=21 ATTACK_SOUND id=minecraft:entity.player.attack.nodamage
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=21 attack=21 PLAYER_ATTACK_RETURN target=37
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=21 attack=0 SWING hand=MAIN_HAND
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=21 END startAttackReturn=false
+[20:55:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] DAMAGE_OBSERVED localSource=true target=37 direct=46
+[20:55:24] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=22 START pick=ENTITY target=37 sprint=false spectator=false
+[20:55:24] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=22 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:24] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=22 attack=0 GAME_MODE_ATTACK target=37
+[20:55:24] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=22 attack=22 PLAYER_ATTACK_HEAD target=37 sprint=false onGround=true
+[20:55:24] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=22 attack=22 COOLDOWN partialTick=0.5 scale=0.91999996
+[20:55:24] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=22 attack=22 COOLDOWN partialTick=0.5 scale=0.91999996
+[20:55:24] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=22 attack=22 CRITICAL_CHECK target=37 result=false
+[20:55:24] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=22 attack=22 SWEEP_CHECK cooldownPassed=true critical=false knockback=false result=true
+[20:55:24] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=22 attack=22 ATTACK_SOUND id=minecraft:entity.player.attack.nodamage
+[20:55:24] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=22 attack=22 PLAYER_ATTACK_RETURN target=37
+[20:55:24] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=22 attack=0 SWING hand=MAIN_HAND
+[20:55:24] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=22 END startAttackReturn=false
+[20:55:24] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] DAMAGE_OBSERVED localSource=true target=37 direct=46
+[20:55:28] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=23 START pick=MISS target=- sprint=false spectator=false
+[20:55:28] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=23 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:28] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=23 attack=0 SWING hand=MAIN_HAND
+[20:55:28] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=23 END startAttackReturn=false
+[20:55:29] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=24 START pick=BLOCK target=- sprint=false spectator=false
+[20:55:29] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=24 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:29] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=24 attack=0 SWING hand=MAIN_HAND
+[20:55:29] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=24 END startAttackReturn=false
+[20:55:29] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=25 START pick=BLOCK target=- sprint=false spectator=false
+[20:55:29] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=25 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:29] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=25 attack=0 SWING hand=MAIN_HAND
+[20:55:29] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=25 END startAttackReturn=false
+[20:55:30] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=26 START pick=MISS target=- sprint=false spectator=false
+[20:55:30] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=26 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:30] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=26 attack=0 SWING hand=MAIN_HAND
+[20:55:30] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=26 END startAttackReturn=false
+[20:55:30] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=27 START pick=MISS target=- sprint=false spectator=false
+[20:55:30] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=27 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:30] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=27 attack=0 SWING hand=MAIN_HAND
+[20:55:30] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=27 END startAttackReturn=false
+[20:55:31] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=28 START pick=MISS target=- sprint=false spectator=false
+[20:55:31] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=28 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:31] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=28 attack=0 SWING hand=MAIN_HAND
+[20:55:31] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=28 END startAttackReturn=false
+[20:55:32] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=29 START pick=MISS target=- sprint=false spectator=false
+[20:55:32] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=29 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:32] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=29 attack=0 SWING hand=MAIN_HAND
+[20:55:32] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=29 END startAttackReturn=false
+[20:55:32] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=30 START pick=MISS target=- sprint=false spectator=false
+[20:55:32] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=30 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:32] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=30 attack=0 SWING hand=MAIN_HAND
+[20:55:32] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=30 END startAttackReturn=false
+[20:55:33] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=31 START pick=MISS target=- sprint=false spectator=false
+[20:55:33] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=31 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:33] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=31 attack=0 SWING hand=MAIN_HAND
+[20:55:33] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=31 END startAttackReturn=false
+[20:55:37] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=32 START pick=BLOCK target=- sprint=false spectator=false
+[20:55:37] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=32 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:37] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=32 attack=0 SWING hand=MAIN_HAND
+[20:55:37] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=32 END startAttackReturn=false
+[20:55:38] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=33 START pick=BLOCK target=- sprint=false spectator=false
+[20:55:38] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=33 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:38] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=33 attack=0 SWING hand=MAIN_HAND
+[20:55:38] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=33 END startAttackReturn=false
+[20:55:38] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=34 START pick=BLOCK target=- sprint=false spectator=false
+[20:55:38] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=34 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:38] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=34 attack=0 SWING hand=MAIN_HAND
+[20:55:38] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=34 END startAttackReturn=false
+[20:55:39] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=35 START pick=BLOCK target=- sprint=false spectator=false
+[20:55:39] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=35 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:39] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=35 attack=0 SWING hand=MAIN_HAND
+[20:55:39] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=35 END startAttackReturn=false
+[20:55:39] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=36 START pick=BLOCK target=- sprint=false spectator=false
+[20:55:39] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=36 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:39] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=36 attack=0 SWING hand=MAIN_HAND
+[20:55:39] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=36 END startAttackReturn=false
+[20:55:40] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=37 START pick=BLOCK target=- sprint=false spectator=false
+[20:55:40] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=37 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:40] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=37 attack=0 SWING hand=MAIN_HAND
+[20:55:40] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=37 END startAttackReturn=false
+[20:55:40] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=38 START pick=BLOCK target=- sprint=false spectator=false
+[20:55:40] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=38 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:40] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=38 attack=0 SWING hand=MAIN_HAND
+[20:55:40] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=38 END startAttackReturn=false
+[20:55:42] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=39 START pick=MISS target=- sprint=false spectator=false
+[20:55:42] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=39 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:42] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=39 attack=0 SWING hand=MAIN_HAND
+[20:55:42] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=39 END startAttackReturn=false
+[20:55:42] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=40 START pick=MISS target=- sprint=false spectator=false
+[20:55:42] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=40 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:42] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=40 attack=0 SWING hand=MAIN_HAND
+[20:55:42] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=40 END startAttackReturn=false
+[20:55:42] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=41 START pick=MISS target=- sprint=false spectator=false
+[20:55:42] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=41 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:42] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=41 attack=0 SWING hand=MAIN_HAND
+[20:55:42] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=41 END startAttackReturn=false
+[20:55:42] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=42 START pick=MISS target=- sprint=false spectator=false
+[20:55:42] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=42 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:42] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=42 attack=0 SWING hand=MAIN_HAND
+[20:55:42] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=42 END startAttackReturn=false
+[20:55:42] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=43 START pick=MISS target=- sprint=false spectator=false
+[20:55:42] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=43 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:42] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=43 attack=0 SWING hand=MAIN_HAND
+[20:55:42] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=43 END startAttackReturn=false
+[20:55:42] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=44 START pick=MISS target=- sprint=false spectator=false
+[20:55:42] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=44 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:42] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=44 attack=0 SWING hand=MAIN_HAND
+[20:55:42] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=44 END startAttackReturn=false
+[20:55:43] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=45 START pick=MISS target=- sprint=false spectator=false
+[20:55:43] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=45 END startAttackReturn=false
+[20:55:43] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=46 START pick=MISS target=- sprint=false spectator=false
+[20:55:43] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=46 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:43] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=46 attack=0 SWING hand=MAIN_HAND
+[20:55:43] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=46 END startAttackReturn=false
+[20:55:43] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=47 START pick=MISS target=- sprint=false spectator=false
+[20:55:43] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=47 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:43] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=47 attack=0 SWING hand=MAIN_HAND
+[20:55:43] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=47 END startAttackReturn=false
+[20:55:44] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=48 START pick=MISS target=- sprint=false spectator=false
+[20:55:44] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=48 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:44] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=48 attack=0 SWING hand=MAIN_HAND
+[20:55:44] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=48 END startAttackReturn=false
+[20:55:44] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=49 START pick=MISS target=- sprint=false spectator=false
+[20:55:44] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=49 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:44] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=49 attack=0 SWING hand=MAIN_HAND
+[20:55:44] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=49 END startAttackReturn=false
+[20:55:44] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=50 START pick=MISS target=- sprint=false spectator=false
+[20:55:44] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=50 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:44] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=50 attack=0 SWING hand=MAIN_HAND
+[20:55:44] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=50 END startAttackReturn=false
+[20:55:44] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=51 START pick=MISS target=- sprint=false spectator=false
+[20:55:44] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=51 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:44] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=51 attack=0 SWING hand=MAIN_HAND
+[20:55:44] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=51 END startAttackReturn=false
+[20:55:44] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=52 START pick=MISS target=- sprint=false spectator=false
+[20:55:44] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=52 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:44] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=52 attack=0 SWING hand=MAIN_HAND
+[20:55:44] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=52 END startAttackReturn=false
+[20:55:45] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=53 START pick=MISS target=- sprint=false spectator=false
+[20:55:45] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=53 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:45] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=53 attack=0 SWING hand=MAIN_HAND
+[20:55:45] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=53 END startAttackReturn=false
+[20:55:45] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=54 START pick=MISS target=- sprint=false spectator=false
+[20:55:45] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=54 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:45] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=54 attack=0 SWING hand=MAIN_HAND
+[20:55:45] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=54 END startAttackReturn=false
+[20:55:45] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=55 START pick=MISS target=- sprint=false spectator=false
+[20:55:45] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=55 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:45] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=55 attack=0 SWING hand=MAIN_HAND
+[20:55:45] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=55 END startAttackReturn=false
+[20:55:45] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=56 START pick=MISS target=- sprint=true spectator=false
+[20:55:45] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=56 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:45] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=56 attack=0 SWING hand=MAIN_HAND
+[20:55:45] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=56 END startAttackReturn=false
+[20:55:45] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=57 START pick=MISS target=- sprint=false spectator=false
+[20:55:45] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=57 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:45] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=57 attack=0 SWING hand=MAIN_HAND
+[20:55:45] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=57 END startAttackReturn=false
+[20:55:45] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=58 START pick=MISS target=- sprint=false spectator=false
+[20:55:45] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=58 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:45] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=58 attack=0 SWING hand=MAIN_HAND
+[20:55:45] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=58 END startAttackReturn=false
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=59 START pick=MISS target=- sprint=false spectator=false
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=59 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=59 attack=0 SWING hand=MAIN_HAND
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=59 END startAttackReturn=false
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=60 START pick=MISS target=- sprint=false spectator=false
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=60 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=60 attack=0 SWING hand=MAIN_HAND
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=60 END startAttackReturn=false
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=61 START pick=MISS target=- sprint=false spectator=false
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=61 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=61 attack=0 SWING hand=MAIN_HAND
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=61 END startAttackReturn=false
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=62 START pick=ENTITY target=37 sprint=false spectator=false
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=62 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=62 attack=0 GAME_MODE_ATTACK target=37
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=62 attack=23 PLAYER_ATTACK_HEAD target=37 sprint=false onGround=true
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=62 attack=23 COOLDOWN partialTick=0.5 scale=0.59999996
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=62 attack=23 COOLDOWN partialTick=0.5 scale=0.59999996
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=62 attack=23 SWEEP_CHECK cooldownPassed=false critical=false knockback=false result=false
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=62 attack=23 ATTACK_SOUND id=minecraft:entity.player.attack.nodamage
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=62 attack=23 PLAYER_ATTACK_RETURN target=37
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=62 attack=0 SWING hand=MAIN_HAND
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=62 END startAttackReturn=false
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] DAMAGE_OBSERVED localSource=true target=37 direct=46
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=63 START pick=ENTITY target=37 sprint=false spectator=false
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=63 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=63 attack=0 GAME_MODE_ATTACK target=37
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=63 attack=24 PLAYER_ATTACK_HEAD target=37 sprint=false onGround=true
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=63 attack=24 COOLDOWN partialTick=0.5 scale=0.27999997
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=63 attack=24 COOLDOWN partialTick=0.5 scale=0.27999997
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=63 attack=24 SWEEP_CHECK cooldownPassed=false critical=false knockback=false result=false
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=63 attack=24 ATTACK_SOUND id=minecraft:entity.player.attack.nodamage
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=63 attack=24 PLAYER_ATTACK_RETURN target=37
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=63 attack=0 SWING hand=MAIN_HAND
+[20:55:46] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=63 END startAttackReturn=false
+[20:55:47] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=64 START pick=ENTITY target=37 sprint=false spectator=false
+[20:55:47] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=64 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:47] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=64 attack=0 GAME_MODE_ATTACK target=37
+[20:55:47] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=64 attack=25 PLAYER_ATTACK_HEAD target=37 sprint=false onGround=true
+[20:55:47] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=64 attack=25 COOLDOWN partialTick=0.5 scale=1.0
+[20:55:47] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=64 attack=25 COOLDOWN partialTick=0.5 scale=1.0
+[20:55:47] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=64 attack=25 CRITICAL_CHECK target=37 result=false
+[20:55:47] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=64 attack=25 SWEEP_CHECK cooldownPassed=true critical=false knockback=false result=true
+[20:55:47] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=64 attack=25 ATTACK_SOUND id=minecraft:entity.player.attack.nodamage
+[20:55:47] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=64 attack=25 PLAYER_ATTACK_RETURN target=37
+[20:55:47] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=64 attack=0 SWING hand=MAIN_HAND
+[20:55:47] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=64 END startAttackReturn=false
+[20:55:47] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] DAMAGE_OBSERVED localSource=true target=37 direct=46
+[20:55:48] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=65 START pick=MISS target=- sprint=false spectator=false
+[20:55:48] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=65 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:48] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=65 attack=0 SWING hand=MAIN_HAND
+[20:55:48] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=65 END startAttackReturn=false
+[20:55:49] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=66 START pick=MISS target=- sprint=false spectator=false
+[20:55:49] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=66 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:55:49] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=66 attack=0 SWING hand=MAIN_HAND
+[20:55:49] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=66 END startAttackReturn=false
+[20:56:00] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=67 START pick=ENTITY target=37 sprint=false spectator=false
+[20:56:00] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=67 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:56:00] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=67 attack=0 SWING hand=MAIN_HAND
+[20:56:00] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=67 END startAttackReturn=true
+[20:56:00] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] DAMAGE_OBSERVED localSource=true target=37 direct=46
+[20:56:00] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=68 START pick=ENTITY target=37 sprint=false spectator=false
+[20:56:00] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=68 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=true
+[20:56:00] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=68 END startAttackReturn=false
+[20:56:01] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=69 START pick=ENTITY target=37 sprint=false spectator=false
+[20:56:01] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=69 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:56:01] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=69 attack=0 SWING hand=MAIN_HAND
+[20:56:01] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=69 END startAttackReturn=true
+[20:56:01] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] DAMAGE_OBSERVED localSource=true target=37 direct=46
+[20:56:01] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=70 START pick=ENTITY target=37 sprint=false spectator=false
+[20:56:01] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=70 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=true
+[20:56:01] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=70 END startAttackReturn=false
+[20:56:01] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=71 START pick=ENTITY target=37 sprint=false spectator=false
+[20:56:01] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=71 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=true
+[20:56:01] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=71 END startAttackReturn=false
+[20:56:01] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=72 START pick=ENTITY target=37 sprint=false spectator=false
+[20:56:01] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=72 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=true
+[20:56:01] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=72 END startAttackReturn=false
+[20:56:01] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=73 START pick=ENTITY target=37 sprint=false spectator=false
+[20:56:01] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=73 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:56:01] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=73 attack=0 SWING hand=MAIN_HAND
+[20:56:01] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=73 END startAttackReturn=true
+[20:56:01] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] DAMAGE_OBSERVED localSource=true target=37 direct=46
+[20:56:02] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=74 START pick=ENTITY target=37 sprint=false spectator=false
+[20:56:02] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=74 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=true
+[20:56:02] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=74 END startAttackReturn=false
+[20:56:02] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=75 START pick=ENTITY target=37 sprint=false spectator=false
+[20:56:02] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=75 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=true
+[20:56:02] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=75 END startAttackReturn=false
+[20:56:02] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=76 START pick=MISS target=- sprint=false spectator=false
+[20:56:02] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=76 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=true
+[20:56:02] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=76 END startAttackReturn=false
+[20:56:02] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=77 START pick=MISS target=- sprint=false spectator=false
+[20:56:02] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=77 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:56:02] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=77 attack=0 SWING hand=MAIN_HAND
+[20:56:02] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=77 END startAttackReturn=true
+[20:56:02] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=78 START pick=MISS target=- sprint=false spectator=false
+[20:56:02] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=78 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=true
+[20:56:02] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=78 END startAttackReturn=false
+[20:56:02] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=79 START pick=MISS target=- sprint=false spectator=false
+[20:56:02] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=79 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=true
+[20:56:02] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=79 END startAttackReturn=false
+[20:56:03] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=80 START pick=MISS target=- sprint=false spectator=false
+[20:56:03] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=80 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=true
+[20:56:03] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=80 END startAttackReturn=false
+[20:56:03] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=81 START pick=ENTITY target=37 sprint=false spectator=false
+[20:56:03] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=81 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:56:03] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=81 attack=0 SWING hand=MAIN_HAND
+[20:56:03] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=81 END startAttackReturn=true
+[20:56:03] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=82 START pick=ENTITY target=37 sprint=false spectator=false
+[20:56:03] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=82 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=true
+[20:56:03] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=82 END startAttackReturn=false
+[20:56:03] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=83 START pick=ENTITY target=37 sprint=false spectator=false
+[20:56:03] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=83 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=true
+[20:56:03] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=83 END startAttackReturn=false
+[20:56:05] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] DAMAGE_OBSERVED localSource=true target=37 direct=46
+[20:56:17] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] DAMAGE_OBSERVED localSource=true target=37 direct=46
+[20:56:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=84 START pick=ENTITY target=37 sprint=false spectator=false
+[20:56:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=84 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:56:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=84 attack=0 SWING hand=MAIN_HAND
+[20:56:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=84 END startAttackReturn=true
+[20:56:19] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] DAMAGE_OBSERVED localSource=true target=37 direct=46
+[20:56:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=85 START pick=MISS target=- sprint=false spectator=false
+[20:56:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=85 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:56:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=85 attack=0 SWING hand=MAIN_HAND
+[20:56:20] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=85 END startAttackReturn=true
+[20:56:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=86 START pick=ENTITY target=37 sprint=false spectator=false
+[20:56:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=86 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:56:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=86 attack=0 SWING hand=MAIN_HAND
+[20:56:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=86 END startAttackReturn=true
+[20:56:21] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] DAMAGE_OBSERVED localSource=true target=37 direct=46
+[20:56:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=87 START pick=ENTITY target=37 sprint=false spectator=false
+[20:56:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=87 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:56:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=87 attack=0 SWING hand=MAIN_HAND
+[20:56:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=87 END startAttackReturn=true
+[20:56:23] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] DAMAGE_OBSERVED localSource=true target=37 direct=46
+[20:56:25] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=88 START pick=MISS target=- sprint=false spectator=false
+[20:56:25] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=88 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:56:25] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=88 attack=0 SWING hand=MAIN_HAND
+[20:56:25] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=88 END startAttackReturn=true
+[20:56:26] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=89 START pick=MISS target=- sprint=false spectator=false
+[20:56:26] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=89 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:56:26] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=89 attack=0 SWING hand=MAIN_HAND
+[20:56:26] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=89 END startAttackReturn=false
+[20:56:27] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=90 START pick=MISS target=- sprint=false spectator=false
+[20:56:27] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=90 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:56:27] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=90 attack=0 SWING hand=MAIN_HAND
+[20:56:27] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=90 END startAttackReturn=false
+[20:56:28] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=91 START pick=MISS target=- sprint=false spectator=false
+[20:56:28] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=91 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:56:28] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=91 attack=0 SWING hand=MAIN_HAND
+[20:56:28] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=91 END startAttackReturn=false
+[20:56:30] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=92 START pick=ENTITY target=37 sprint=false spectator=false
+[20:56:30] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=92 attack=0 MINIMUM_CHARGE baseTime=0 cannotAttack=false
+[20:56:30] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=92 attack=0 GAME_MODE_ATTACK target=37
+[20:56:30] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=92 attack=26 PLAYER_ATTACK_HEAD target=37 sprint=false onGround=true
+[20:56:30] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=92 attack=26 COOLDOWN partialTick=0.5 scale=1.0
+[20:56:30] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=92 attack=26 COOLDOWN partialTick=0.5 scale=1.0
+[20:56:30] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=92 attack=26 CRITICAL_CHECK target=37 result=false
+[20:56:30] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=92 attack=26 SWEEP_CHECK cooldownPassed=true critical=false knockback=false result=true
+[20:56:30] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=92 attack=26 ATTACK_SOUND id=minecraft:entity.player.attack.nodamage
+[20:56:30] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=92 attack=26 PLAYER_ATTACK_RETURN target=37
+[20:56:30] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=92 attack=0 SWING hand=MAIN_HAND
+[20:56:30] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] attempt=92 END startAttackReturn=false
+[20:56:30] [Render thread/INFO] (pvp-overlay/attack-debug) [PvP Attack Debug] DAMAGE_OBSERVED localSource=true target=37 direct=46

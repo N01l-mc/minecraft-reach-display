@@ -32,6 +32,15 @@ public class TestModClient implements ClientModInitializer {
     private static double hitDistance = Double.NaN;
     private static double takenDistance = Double.NaN;
 
+    private static HitAnalysis.Kind lastHitAnalysis;
+    private static int lastHitCooldown = -1;
+    private static long lastHitAnalysisTick = -1;
+    private static HitAnalysisDisplay.Line hitAnalysisLineCache;
+    private static long hitAnalysisLineTick = -1;
+    private static net.minecraft.client.gui.Font hitAnalysisWidthFont;
+    private static long hitAnalysisWidthTick = -1;
+    private static int hitAnalysisWidth;
+
     private static String jumpResetText = "-";
     private static int jumpResetColor = 0xFFFFFFFF;
 
@@ -77,6 +86,7 @@ public class TestModClient implements ClientModInitializer {
             }
 
             updateJumpReset(client);
+            expireHitAnalysis();
             if (pendingSaveTick >= 0 && (clientTickCounter >= pendingSaveTick ||
                     previousScreen != client.screen)) {
                 flushPendingConfigSave();
@@ -137,6 +147,7 @@ public class TestModClient implements ClientModInitializer {
         previousJumpDown = minecraft.player != null && minecraft.options.keyJump.isDown();
         previousHurtTime = 0;
         clearJumpResetState();
+        clearHitAnalysisState();
         hitDistance = Double.NaN;
         takenDistance = Double.NaN;
     }
@@ -369,6 +380,82 @@ public class TestModClient implements ClientModInitializer {
         setTakenDistance(distance);
     }
 
+    public static boolean isShowHitAnalysis() {
+        return CONFIG.showHitAnalysis;
+    }
+
+    public static boolean isHitAnalysisActive() {
+        return CONFIG.overlayEnabled && CONFIG.showHitAnalysis;
+    }
+
+    public static HitAnalysisSettings getHitAnalysisSettings() {
+        return CONFIG.hitAnalysis;
+    }
+
+    public static void toggleShowHitAnalysis() {
+        CONFIG.showHitAnalysis = !CONFIG.showHitAnalysis;
+        clearHitAnalysisState();
+        CONFIG.ensureEnabledModulesHaveGroups();
+        saveConfig();
+    }
+
+    public static void hitAnalysisSettingsChanged() {
+        CONFIG.hitAnalysis.repair();
+        hitAnalysisLineCache = null;
+        hitAnalysisWidthFont = null;
+        expireHitAnalysis();
+        scheduleConfigSave();
+    }
+
+    public static void resetHitAnalysisSettings() {
+        CONFIG.hitAnalysis = new HitAnalysisSettings();
+        hitAnalysisSettingsChanged();
+        saveConfig();
+    }
+
+    public static void recordHitAnalysis(HitAnalysis.Kind kind, float cooldownScale) {
+        Minecraft client = Minecraft.getInstance();
+        if (!client.isSameThread() || client.player == null || client.level == null
+                || !isHitAnalysisActive() || kind == null) return;
+        synchronizeCombatSession(client);
+        lastHitAnalysis = kind;
+        lastHitCooldown = HitAnalysis.cooldownPercent(cooldownScale);
+        lastHitAnalysisTick = clientTickCounter;
+        hitAnalysisLineCache = null;
+    }
+
+    private static void clearHitAnalysisState() {
+        lastHitAnalysis = null;
+        lastHitCooldown = -1;
+        lastHitAnalysisTick = -1;
+        hitAnalysisLineCache = null;
+        HitAnalysisHooks.clear();
+    }
+
+    private static void expireHitAnalysis() {
+        if (lastHitAnalysisTick >= 0
+                && clientTickCounter - lastHitAnalysisTick >= CONFIG.hitAnalysis.displayTicks) {
+            clearHitAnalysisState();
+        }
+    }
+
+    private static HitAnalysisDisplay.Line getHitAnalysisLine() {
+        if (hitAnalysisLineCache == null || clientTickCounter - hitAnalysisLineTick >= 20) {
+            hitAnalysisLineCache = HitAnalysisDisplay.line(CONFIG.hitAnalysis, lastHitAnalysis, lastHitCooldown);
+            hitAnalysisLineTick = clientTickCounter;
+        }
+        return hitAnalysisLineCache;
+    }
+
+    private static int getHitAnalysisStableWidth(Minecraft minecraft) {
+        if (hitAnalysisWidthFont != minecraft.font || clientTickCounter - hitAnalysisWidthTick >= 20) {
+            hitAnalysisWidth = HitAnalysisDisplay.stableWidth(minecraft, CONFIG.hitAnalysis);
+            hitAnalysisWidthFont = minecraft.font;
+            hitAnalysisWidthTick = clientTickCounter;
+        }
+        return Math.max(hitAnalysisWidth, getHitAnalysisLine().width(minecraft));
+    }
+
     public static boolean isOverlayEnabled() {
         return CONFIG.overlayEnabled;
     }
@@ -425,6 +512,7 @@ public class TestModClient implements ClientModInitializer {
 
     public static void toggleOverlayEnabled() {
         CONFIG.overlayEnabled = !CONFIG.overlayEnabled;
+        clearHitAnalysisState();
         saveConfig();
     }
 
@@ -644,6 +732,7 @@ public class TestModClient implements ClientModInitializer {
         group.modules.add(PvPOverlayConfig.MODULE_HIT);
         group.modules.add(PvPOverlayConfig.MODULE_TAKEN);
         group.modules.add(PvPOverlayConfig.MODULE_JUMP_RESET);
+        if (CONFIG.showHitAnalysis) group.modules.add(PvPOverlayConfig.MODULE_HIT_ANALYSIS);
 
         CONFIG.overlayGroups.add(group);
 
@@ -806,7 +895,7 @@ public class TestModClient implements ClientModInitializer {
                 );
             }
 
-            drawModuleTextScaled(graphics, minecraft, row.moduleId, row.x, row.y, scale);
+            drawModuleTextScaled(graphics, minecraft, row.moduleId, row.x, row.y, scale, editorMode);
         }
     }
 
@@ -820,10 +909,11 @@ public class TestModClient implements ClientModInitializer {
             String moduleId,
             int x,
             int y,
-            double scale
+            double scale,
+            boolean editorMode
     ) {
         if (Math.abs(scale - 1.0) < 0.001) {
-            drawModuleText(graphics, minecraft, moduleId, x, y);
+            drawModuleText(graphics, minecraft, moduleId, x, y, editorMode);
             return;
         }
 
@@ -831,15 +921,21 @@ public class TestModClient implements ClientModInitializer {
         graphics.pose().translate((float) x, (float) y);
         graphics.pose().scale((float) scale, (float) scale);
 
-        drawModuleText(graphics, minecraft, moduleId, 0, 0);
+        drawModuleText(graphics, minecraft, moduleId, 0, 0, editorMode);
 
         graphics.pose().popMatrix();
     }
 
-    private static void drawModuleText(GuiGraphics graphics, Minecraft minecraft, String moduleId, int x, int y) {
+    private static void drawModuleText(GuiGraphics graphics, Minecraft minecraft, String moduleId, int x, int y, boolean editorMode) {
         switch (moduleId) {
             case PvPOverlayConfig.MODULE_HIT, PvPOverlayConfig.MODULE_TAKEN ->
                     getDistanceLine(moduleId).draw(graphics, minecraft, x, y);
+            case PvPOverlayConfig.MODULE_HIT_ANALYSIS -> {
+                HitAnalysisDisplay.Line line = editorMode && lastHitAnalysis == null
+                        ? HitAnalysisDisplay.line(CONFIG.hitAnalysis, HitAnalysis.Kind.SPRINT, 100)
+                        : getHitAnalysisLine();
+                line.draw(graphics, minecraft, x, y);
+            }
             case PvPOverlayConfig.MODULE_JUMP_RESET -> drawSimpleLine(
                     graphics,
                     minecraft,
@@ -861,8 +957,9 @@ public class TestModClient implements ClientModInitializer {
 
         int fontHeight = minecraft.font.lineHeight;
         for (String module : visibleModules) {
-            if ((PvPOverlayConfig.MODULE_HIT.equals(module) || PvPOverlayConfig.MODULE_TAKEN.equals(module))
-                    && getDistanceDisplaySettings(module).shadow) {
+            if (((PvPOverlayConfig.MODULE_HIT.equals(module) || PvPOverlayConfig.MODULE_TAKEN.equals(module))
+                    && getDistanceDisplaySettings(module).shadow)
+                    || (PvPOverlayConfig.MODULE_HIT_ANALYSIS.equals(module) && CONFIG.hitAnalysis.shadow)) {
                 fontHeight++;
                 break;
             }
@@ -930,6 +1027,7 @@ public class TestModClient implements ClientModInitializer {
             case PvPOverlayConfig.MODULE_HIT -> CONFIG.showHit;
             case PvPOverlayConfig.MODULE_TAKEN -> CONFIG.showTaken;
             case PvPOverlayConfig.MODULE_JUMP_RESET -> CONFIG.showJumpReset;
+            case PvPOverlayConfig.MODULE_HIT_ANALYSIS -> CONFIG.showHitAnalysis;
             default -> false;
         };
     }
@@ -939,6 +1037,7 @@ public class TestModClient implements ClientModInitializer {
             case PvPOverlayConfig.MODULE_HIT -> Component.translatable("overlay.pvp-overlay.hit").getString();
             case PvPOverlayConfig.MODULE_TAKEN -> Component.translatable("overlay.pvp-overlay.taken").getString();
             case PvPOverlayConfig.MODULE_JUMP_RESET -> Component.translatable("overlay.pvp-overlay.jump_reset").getString();
+            case PvPOverlayConfig.MODULE_HIT_ANALYSIS -> Component.translatable("overlay.pvp-overlay.hit_analysis").getString();
             default -> moduleId;
         };
     }
@@ -946,6 +1045,7 @@ public class TestModClient implements ClientModInitializer {
     private static int getModuleTextWidth(Minecraft minecraft, String moduleId) {
         return switch (moduleId) {
             case PvPOverlayConfig.MODULE_HIT, PvPOverlayConfig.MODULE_TAKEN -> getDistanceLine(moduleId).width(minecraft);
+            case PvPOverlayConfig.MODULE_HIT_ANALYSIS -> getHitAnalysisStableWidth(minecraft);
             case PvPOverlayConfig.MODULE_JUMP_RESET -> Math.max(
                     minecraft.font.width(jumpResetFullText()),
                     getJumpResetStableTextWidth(minecraft)

@@ -36,6 +36,7 @@ public class PvPOverlayConfig {
     public static final String MODULE_HIT = "hit";
     public static final String MODULE_TAKEN = "taken";
     public static final String MODULE_JUMP_RESET = "jump_reset";
+    public static final String MODULE_HIT_ANALYSIS = "hit_analysis";
 
     public static final String DEFAULT_GROUP_BACKGROUND_COLOR = "#000000";
     public static final String DEFAULT_GROUP_BORDER_COLOR = "#FFFFFF";
@@ -54,6 +55,8 @@ public class PvPOverlayConfig {
     public DistanceDisplaySettings hitDisplay = new DistanceDisplaySettings();
     public DistanceDisplaySettings takenDisplay = new DistanceDisplaySettings();
     public boolean showJumpReset = true;
+    public boolean showHitAnalysis = false;
+    public HitAnalysisSettings hitAnalysis = new HitAnalysisSettings();
 
     public int jumpResetPairWindowTicks = DEFAULT_JUMP_RESET_PAIR_WINDOW_TICKS;
     public int jumpResetDisplayTicks = DEFAULT_JUMP_RESET_DISPLAY_TICKS;
@@ -140,6 +143,8 @@ public class PvPOverlayConfig {
         if (takenDisplay == null) takenDisplay = new DistanceDisplaySettings();
         hitDisplay.repair();
         takenDisplay.repair();
+        if (hitAnalysis == null) hitAnalysis = new HitAnalysisSettings();
+        hitAnalysis.repair();
         configMenuOpacityPercent = clampInt(configMenuOpacityPercent, 0, 100);
         forcedOtherPlayerMainHand = clampInt(forcedOtherPlayerMainHand, 0, 2);
 
@@ -242,6 +247,7 @@ public class PvPOverlayConfig {
         ensureModuleHasGroupIfEnabled(MODULE_HIT, showHit);
         ensureModuleHasGroupIfEnabled(MODULE_TAKEN, showTaken);
         ensureModuleHasGroupIfEnabled(MODULE_JUMP_RESET, showJumpReset);
+        ensureModuleHasGroupIfEnabled(MODULE_HIT_ANALYSIS, showHitAnalysis);
     }
 
     private void ensureModuleHasGroupIfEnabled(String moduleId, boolean enabled) {
@@ -306,7 +312,7 @@ public class PvPOverlayConfig {
     public static boolean isKnownModule(String moduleId) {
         return MODULE_HIT.equals(moduleId) ||
                 MODULE_TAKEN.equals(moduleId) ||
-                MODULE_JUMP_RESET.equals(moduleId);
+                MODULE_JUMP_RESET.equals(moduleId) || MODULE_HIT_ANALYSIS.equals(moduleId);
     }
 
     public static boolean isValidColorHex(String value) {

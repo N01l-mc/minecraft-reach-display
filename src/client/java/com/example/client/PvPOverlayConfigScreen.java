@@ -32,6 +32,12 @@ public class PvPOverlayConfigScreen extends OverlaySettingsScreen {
                 () -> Minecraft.getInstance().setScreen(new JumpResetConfigScreen(this)),
                 Component.translatable("screen.pvp-overlay.jump_reset_config.title"), null);
 
+        moduleRow("button.pvp-overlay.show_hit_analysis", TestModClient::isShowHitAnalysis,
+                TestModClient::toggleShowHitAnalysis,
+                () -> Minecraft.getInstance().setScreen(new HitAnalysisConfigScreen(this)),
+                Component.translatable("screen.pvp-overlay.hit_analysis_config.title"),
+                Component.translatable("tooltip.pvp-overlay.hit_analysis"));
+
         row((x,y,w) -> {
             Button b = button(mainHandText(), x,y,w-18, () -> {
                 TestModClient.cycleForcedOtherPlayerMainHand();

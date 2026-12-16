@@ -6,7 +6,10 @@
     "MultiPlayerGameModeMixin",
     "LivingEntityMixin",
     "AvatarRendererMixin",
-    "AvatarMixin"
+    "AvatarMixin",
+    "MinecraftHitAnalysisMixin",
+    "PlayerHitAnalysisMixin",
+    "LocalPlayerHitAnalysisMixin"
   ],
   "injectors": {
     "defaultRequire": 1
