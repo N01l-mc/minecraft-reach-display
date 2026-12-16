@@ -7,10 +7,13 @@ import net.fabricmc.loader.api.FabricLoader;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
 public class PvPOverlayConfig {
     public static final int DEFAULT_JUMP_RESET_PAIR_WINDOW_TICKS = 6;
@@ -105,14 +108,28 @@ public class PvPOverlayConfig {
     }
 
     public void save() {
+        Path temporary = null;
         try {
             Files.createDirectories(CONFIG_PATH.getParent());
-
-            String json = GSON.toJson(this);
-            Files.writeString(CONFIG_PATH, json, StandardCharsets.UTF_8);
+            temporary = Files.createTempFile(CONFIG_PATH.getParent(), "pvp-overlay-", ".tmp");
+            Files.writeString(temporary, GSON.toJson(this), StandardCharsets.UTF_8);
+            try {
+                Files.move(temporary, CONFIG_PATH, StandardCopyOption.ATOMIC_MOVE,
+                        StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException exception) {
+                Files.move(temporary, CONFIG_PATH, StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (IOException exception) {
             System.err.println("[PvP Overlay] Failed to save config.");
             exception.printStackTrace();
+        } finally {
+            if (temporary != null) {
+                try {
+                    Files.deleteIfExists(temporary);
+                } catch (IOException exception) {
+                    System.err.println("[PvP Overlay] Failed to remove temporary config.");
+                }
+            }
         }
     }
 
@@ -151,6 +168,7 @@ public class PvPOverlayConfig {
         }
 
         Set<String> usedModules = new HashSet<>();
+        Set<String> usedGroupIds = new HashSet<>();
         ArrayList<OverlayGroupConfig> repairedGroups = new ArrayList<>();
 
         for (OverlayGroupConfig group : overlayGroups) {
@@ -159,6 +177,9 @@ public class PvPOverlayConfig {
             }
 
             group.repair();
+            while (!usedGroupIds.add(group.id)) {
+                group.id = "group-" + UUID.randomUUID();
+            }
 
             ArrayList<String> repairedModules = new ArrayList<>();
 
@@ -386,7 +407,7 @@ public class PvPOverlayConfig {
 
         public void repair() {
             if (id == null || id.isBlank()) {
-                id = "group-" + System.currentTimeMillis();
+                id = "group-" + UUID.randomUUID();
             }
 
             backgroundColor = normalizeColorHex(backgroundColor, DEFAULT_GROUP_BACKGROUND_COLOR);

@@ -1,12 +1,14 @@
 {
-	"required": true,
-	"package": "com.example.client.mixin",
-	"compatibilityLevel": "JAVA_21",
-	"client": [
-		"MultiPlayerGameModeMixin",
-		"LivingEntityMixin"
-	],
-	"injectors": {
-		"defaultRequire": 1
-	}
+  "required": true,
+  "package": "com.example.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "MultiPlayerGameModeMixin",
+    "LivingEntityMixin",
+    "AvatarRendererMixin",
+    "AvatarMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

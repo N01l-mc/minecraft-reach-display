@@ -3,6 +3,7 @@ package com.example.client;
 import com.google.gson.Gson;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.KeyMapping;
@@ -12,6 +13,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
@@ -44,6 +46,8 @@ public class TestModClient implements ClientModInitializer {
     private static long lastJumpResetUpdateTick = -1L;
 
     private static long lastEntityDamageTick = -1L;
+    private static Player observedPlayer;
+    private static Object observedLevel;
 
     private static final int ENTITY_DAMAGE_VALID_TICKS = 6;
 
@@ -51,6 +55,13 @@ public class TestModClient implements ClientModInitializer {
     private static final ArrayDeque<Long> recentHurt9Ticks = new ArrayDeque<>();
 
     private static KeyMapping openConfigKey;
+    private static final ThreadLocal<Avatar> RENDERED_AVATAR = new ThreadLocal<>();
+    private static long pendingSaveTick = -1L;
+    private static Object previousScreen;
+    private static long widthCacheTick = -1L;
+    private static String widthCacheKey;
+    private static net.minecraft.client.gui.Font widthCacheFont;
+    private static int widthCacheValue;
 
     @Override
     public void onInitializeClient() {
@@ -69,11 +80,15 @@ public class TestModClient implements ClientModInitializer {
                 }
             }
 
-            CONFIG.ensureEnabledModulesHaveGroups();
-
-            applyForcedOtherPlayerMainHand(client);
             updateJumpReset(client);
+            if (pendingSaveTick >= 0 && (clientTickCounter >= pendingSaveTick ||
+                    previousScreen != client.screen)) {
+                flushPendingConfigSave();
+            }
+            previousScreen = client.screen;
         });
+
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> flushPendingConfigSave());
 
         HudRenderCallback.EVENT.register((graphics, tickDelta) -> {
             if (!CONFIG.overlayEnabled) {
@@ -81,66 +96,103 @@ public class TestModClient implements ClientModInitializer {
             }
 
             Minecraft minecraft = Minecraft.getInstance();
-            drawOverlay(graphics, minecraft, false);
+            if (!(minecraft.screen instanceof PvPOverlayPositionScreen)) {
+                drawOverlay(graphics, minecraft, false);
+            }
         });
     }
 
-    private static void applyForcedOtherPlayerMainHand(Minecraft minecraft) {
-        if (minecraft.level == null || minecraft.player == null) {
-            return;
-        }
-
-        HumanoidArm forcedArm = getForcedOtherPlayerMainHandArm();
-
-        if (forcedArm == null) {
-            return;
-        }
-
-        for (Player player : minecraft.level.players()) {
-            if (player == minecraft.player) {
-                continue;
+    public static void withMainHandRenderScope(Avatar avatar, Runnable render) {
+        Minecraft minecraft = Minecraft.getInstance();
+        Avatar previous = RENDERED_AVATAR.get();
+        boolean override = getForcedOtherPlayerMainHandArm() != null
+                && avatar instanceof Player
+                && minecraft.player != null
+                && avatar != minecraft.player
+                && minecraft.level != null
+                && avatar.level() == minecraft.level;
+        try {
+            if (override) {
+                RENDERED_AVATAR.set(avatar);
+            } else {
+                RENDERED_AVATAR.remove();
             }
-
-            player.setMainArm(forcedArm);
+            render.run();
+        } finally {
+            if (previous == null) {
+                RENDERED_AVATAR.remove();
+            } else {
+                RENDERED_AVATAR.set(previous);
+            }
         }
     }
 
+    public static HumanoidArm getRenderMainHandOverride(Avatar avatar) {
+        return RENDERED_AVATAR.get() == avatar ? getForcedOtherPlayerMainHandArm() : null;
+    }
+
+    private static void synchronizeCombatSession(Minecraft minecraft) {
+        if (observedPlayer == minecraft.player && observedLevel == minecraft.level) {
+            return;
+        }
+
+        observedPlayer = minecraft.player;
+        observedLevel = minecraft.level;
+        previousJumpDown = minecraft.player != null && minecraft.options.keyJump.isDown();
+        previousHurtTime = 0;
+        clearJumpResetState();
+        hitMainText = "-";
+        hitRoundedDigit = "";
+        takenMainText = "-";
+        takenRoundedDigit = "";
+    }
+
+    private static void clearJumpResetState() {
+        lastEntityDamageTick = -1L;
+        recentJumpTicks.clear();
+        recentHurt9Ticks.clear();
+        lastJumpResetUpdateTick = -1L;
+        jumpResetText = "-";
+        jumpResetColor = 0xFFFFFFFF;
+    }
+
     private static void updateJumpReset(Minecraft minecraft) {
+        synchronizeCombatSession(minecraft);
         if (minecraft.player == null || minecraft.level == null) {
-            previousJumpDown = false;
-            previousHurtTime = 0;
-            lastEntityDamageTick = -1L;
-            recentJumpTicks.clear();
-            recentHurt9Ticks.clear();
             return;
         }
 
         boolean jumpDown = minecraft.options.keyJump.isDown();
+        int hurtTime = minecraft.player.hurtTime;
 
-        if (jumpDown && !previousJumpDown) {
-            recentJumpTicks.addLast(clientTickCounter);
+        if (!CONFIG.showJumpReset || minecraft.screen != null) {
+            recentJumpTicks.clear();
+            recentHurt9Ticks.clear();
+            lastEntityDamageTick = -1L;
+        } else {
+            pruneOldJumpResetTicks();
+
+            if (jumpDown && !previousJumpDown) {
+                recentJumpTicks.addLast(clientTickCounter);
+            }
+
+            if (hurtTime == 9 && previousHurtTime != 9) {
+                if (isJumpResetSprintRequirementMet(minecraft.player) && wasRecentlyDamagedByEntity()) {
+                    recentHurt9Ticks.addLast(clientTickCounter);
+                }
+                lastEntityDamageTick = -1L;
+            }
+
+            // Collect both events before matching, so a same-tick match has priority.
             tryPairJumpReset();
         }
 
         previousJumpDown = jumpDown;
-
-        int hurtTime = minecraft.player.hurtTime;
-
-        if (
-                hurtTime == 9 &&
-                        previousHurtTime != 9 &&
-                        isJumpResetSprintRequirementMet(minecraft.player) &&
-                        wasRecentlyDamagedByEntity()
-        ) {
-            recentHurt9Ticks.addLast(clientTickCounter);
-            tryPairJumpReset();
-        }
-
         previousHurtTime = hurtTime;
 
-        pruneOldJumpResetTicks();
-
-        if (lastJumpResetUpdateTick > 0 && clientTickCounter - lastJumpResetUpdateTick > CONFIG.jumpResetDisplayTicks) {
+        if (lastJumpResetUpdateTick >= 0 &&
+                clientTickCounter - lastJumpResetUpdateTick >= CONFIG.jumpResetDisplayTicks) {
+            lastJumpResetUpdateTick = -1L;
             jumpResetText = "-";
             jumpResetColor = 0xFFFFFFFF;
         }
@@ -151,7 +203,7 @@ public class TestModClient implements ClientModInitializer {
     }
 
     private static boolean wasRecentlyDamagedByEntity() {
-        return lastEntityDamageTick > 0 &&
+        return lastEntityDamageTick >= 0 &&
                 clientTickCounter - lastEntityDamageTick <= ENTITY_DAMAGE_VALID_TICKS;
     }
 
@@ -249,10 +301,7 @@ public class TestModClient implements ClientModInitializer {
     }
 
     private static void pruneOldJumpResetTicks() {
-        long maxAge = Math.max(
-                CONFIG.jumpResetPairWindowTicks,
-                CONFIG.jumpResetDisplayTicks
-        ) + 5L;
+        long maxAge = CONFIG.jumpResetPairWindowTicks;
 
         pruneDequeOlderThan(recentJumpTicks, clientTickCounter - maxAge);
         pruneDequeOlderThan(recentHurt9Ticks, clientTickCounter - maxAge);
@@ -281,6 +330,8 @@ public class TestModClient implements ClientModInitializer {
             return;
         }
 
+        synchronizeCombatSession(minecraft);
+
         if (!(minecraft.hitResult instanceof EntityHitResult entityHitResult)) {
             return;
         }
@@ -304,13 +355,15 @@ public class TestModClient implements ClientModInitializer {
             return;
         }
 
+        synchronizeCombatSession(minecraft);
         Entity attacker = damageSource.getEntity();
+
+        // Environmental damage must invalidate an old entity-damage marker.
+        lastEntityDamageTick = attacker != null ? clientTickCounter : -1L;
 
         if (attacker == null) {
             return;
         }
-
-        lastEntityDamageTick = clientTickCounter;
 
         Vec3 attackerEyes = attacker.getEyePosition();
         AABB myHitbox = minecraft.player.getBoundingBox();
@@ -395,12 +448,14 @@ public class TestModClient implements ClientModInitializer {
 
     public static void toggleShowJumpReset() {
         CONFIG.showJumpReset = !CONFIG.showJumpReset;
+        clearJumpResetState();
         CONFIG.ensureEnabledModulesHaveGroups();
         saveConfig();
     }
 
     public static void toggleJumpResetRequireSprint() {
         CONFIG.jumpResetRequireSprint = !CONFIG.jumpResetRequireSprint;
+        clearJumpResetState();
         saveConfig();
     }
 
@@ -415,7 +470,7 @@ public class TestModClient implements ClientModInitializer {
                 PvPOverlayConfig.MIN_JUMP_RESET_PAIR_WINDOW_TICKS,
                 PvPOverlayConfig.MAX_JUMP_RESET_PAIR_WINDOW_TICKS
         );
-        saveConfig();
+        scheduleConfigSave();
     }
 
     public static void resetJumpResetPairWindowTicks() {
@@ -428,7 +483,7 @@ public class TestModClient implements ClientModInitializer {
                 PvPOverlayConfig.MIN_JUMP_RESET_DISPLAY_TICKS,
                 PvPOverlayConfig.MAX_JUMP_RESET_DISPLAY_TICKS
         );
-        saveConfig();
+        scheduleConfigSave();
     }
 
     public static void resetJumpResetDisplayTicks() {
@@ -453,7 +508,7 @@ public class TestModClient implements ClientModInitializer {
                 value,
                 PvPOverlayConfig.DEFAULT_JUMP_RESET_PERFECT_COLOR
         );
-        saveConfig();
+        scheduleConfigSave();
     }
 
     public static void setJumpResetEarlyColorHex(String value) {
@@ -461,7 +516,7 @@ public class TestModClient implements ClientModInitializer {
                 value,
                 PvPOverlayConfig.DEFAULT_JUMP_RESET_EARLY_COLOR
         );
-        saveConfig();
+        scheduleConfigSave();
     }
 
     public static void setJumpResetLateColorHex(String value) {
@@ -469,7 +524,7 @@ public class TestModClient implements ClientModInitializer {
                 value,
                 PvPOverlayConfig.DEFAULT_JUMP_RESET_LATE_COLOR
         );
-        saveConfig();
+        scheduleConfigSave();
     }
 
     public static void resetJumpResetPerfectColor() {
@@ -523,7 +578,7 @@ public class TestModClient implements ClientModInitializer {
 
     public static void setConfigMenuOpacityPercent(int percent) {
         CONFIG.configMenuOpacityPercent = clampInt(percent, 0, 100);
-        saveConfig();
+        scheduleConfigSave();
     }
 
     public static int getConfigMenuBackgroundColor() {
@@ -536,7 +591,6 @@ public class TestModClient implements ClientModInitializer {
     }
 
     public static ArrayList<PvPOverlayConfig.OverlayGroupConfig> getOverlayGroups() {
-        CONFIG.ensureEnabledModulesHaveGroups();
         return CONFIG.overlayGroups;
     }
 
@@ -548,6 +602,17 @@ public class TestModClient implements ClientModInitializer {
         CONFIG.clampAndRepair();
         CONFIG.ensureEnabledModulesHaveGroups();
         CONFIG.save();
+        pendingSaveTick = -1L;
+    }
+
+    private static void scheduleConfigSave() {
+        pendingSaveTick = clientTickCounter + 5;
+    }
+
+    private static void flushPendingConfigSave() {
+        if (pendingSaveTick >= 0) {
+            saveConfig();
+        }
     }
 
     public static String createLayoutSnapshot() {
@@ -598,14 +663,10 @@ public class TestModClient implements ClientModInitializer {
 
         OverlayGroupBounds bounds = getGroupBounds(minecraft, group);
 
-        int screenWidth = minecraft.getWindow().getGuiScaledWidth();
-        int screenHeight = minecraft.getWindow().getGuiScaledHeight();
-
-        int maxX = Math.max(0, screenWidth - bounds.width);
-        int maxY = Math.max(0, screenHeight - bounds.height);
-
-        group.x = clampInt(group.x, 0, maxX);
-        group.y = clampInt(group.y, 0, maxY);
+        if (!bounds.visibleModules().isEmpty()) {
+            group.x = bounds.x();
+            group.y = bounds.y();
+        }
     }
 
     public static void setOverlayPosition(int x, int y) {
@@ -669,8 +730,6 @@ public class TestModClient implements ClientModInitializer {
     }
 
     public static void drawOverlay(GuiGraphics graphics, Minecraft minecraft, boolean editorMode) {
-        CONFIG.ensureEnabledModulesHaveGroups();
-
         boolean playerListOpen = minecraft.options.keyPlayerList.isDown();
 
         for (PvPOverlayConfig.OverlayGroupConfig group : CONFIG.overlayGroups) {
@@ -740,7 +799,7 @@ public class TestModClient implements ClientModInitializer {
             graphics.renderOutline(bounds.x, bounds.y, bounds.width, bounds.height, borderColor);
         }
 
-        double scale = getGroupScale(group);
+        double scale = bounds.scale();
 
         for (OverlayModuleRow row : bounds.rows) {
             if (editorMode && row.moduleId.equals(hoveredModule)) {
@@ -818,57 +877,49 @@ public class TestModClient implements ClientModInitializer {
     }
 
     public static OverlayGroupBounds getGroupBounds(Minecraft minecraft, PvPOverlayConfig.OverlayGroupConfig group) {
-        group.repair();
-
-        double scale = getGroupScale(group);
         ArrayList<String> visibleModules = getVisibleModules(group);
+        if (visibleModules.isEmpty()) {
+            return new OverlayGroupBounds(group.id, group.x, group.y, 0, 0,
+                    getGroupScale(group), visibleModules, new ArrayList<>());
+        }
 
         int fontHeight = minecraft.font.lineHeight;
         int maxWidth = 0;
+        int[] widths = new int[visibleModules.size()];
+        for (int i = 0; i < visibleModules.size(); i++) {
+            widths[i] = getModuleTextWidth(minecraft, visibleModules.get(i));
+            maxWidth = Math.max(maxWidth, widths[i]);
+        }
+
+        int unscaledWidth = maxWidth + group.paddingX * 2;
+        int unscaledHeight = visibleModules.size() * fontHeight
+                + (visibleModules.size() - 1) * group.lineGap + group.paddingY * 2;
+        int screenWidth = Math.max(1, minecraft.getWindow().getGuiScaledWidth());
+        int screenHeight = Math.max(1, minecraft.getWindow().getGuiScaledHeight());
+
+        // Fit oversized groups without altering their saved scale.
+        double scale = Math.min(getGroupScale(group), Math.min(
+                screenWidth / (double) Math.max(1, unscaledWidth),
+                screenHeight / (double) Math.max(1, unscaledHeight)
+        ));
+        int width = Math.min(screenWidth, scaled(unscaledWidth, scale));
+        int height = Math.min(screenHeight, scaled(unscaledHeight, scale));
+        int x = clampInt(group.x, 0, screenWidth - width);
+        int y = clampInt(group.y, 0, screenHeight - height);
 
         ArrayList<OverlayModuleRow> rows = new ArrayList<>();
-
         int unscaledY = group.paddingY;
-
-        for (String moduleId : visibleModules) {
-            int unscaledWidth = getModuleTextWidth(minecraft, moduleId);
-
-            int rowX = group.x + scaled(group.paddingX, scale);
-            int rowY = group.y + scaled(unscaledY, scale);
-            int rowWidth = scaled(unscaledWidth, scale);
-            int rowHeight = scaled(fontHeight, scale);
-
-            rows.add(new OverlayModuleRow(
-                    moduleId,
-                    rowX,
-                    rowY,
-                    rowWidth,
-                    rowHeight
-            ));
-
-            maxWidth = Math.max(maxWidth, unscaledWidth);
+        for (int i = 0; i < visibleModules.size(); i++) {
+            int rowX = x + (int) Math.floor(group.paddingX * scale);
+            int rowY = y + (int) Math.floor(unscaledY * scale);
+            int rowWidth = Math.min(scaled(widths[i], scale), x + width - rowX);
+            int rowHeight = Math.min(scaled(fontHeight, scale), y + height - rowY);
+            rows.add(new OverlayModuleRow(visibleModules.get(i), rowX, rowY,
+                    rowWidth, rowHeight));
             unscaledY += fontHeight + group.lineGap;
         }
 
-        int unscaledContentHeight = visibleModules.isEmpty()
-                ? 0
-                : visibleModules.size() * fontHeight + Math.max(0, visibleModules.size() - 1) * group.lineGap;
-
-        int unscaledWidth = maxWidth + group.paddingX * 2;
-        int unscaledHeight = unscaledContentHeight + group.paddingY * 2;
-
-        int width = scaled(unscaledWidth, scale);
-        int height = scaled(unscaledHeight, scale);
-
-        return new OverlayGroupBounds(
-                group.id,
-                group.x,
-                group.y,
-                width,
-                height,
-                visibleModules,
-                rows
-        );
+        return new OverlayGroupBounds(group.id, x, y, width, height, scale, visibleModules, rows);
     }
 
     private static int scaled(int value, double scale) {
@@ -924,17 +975,26 @@ public class TestModClient implements ClientModInitializer {
     private static int getJumpResetStableTextWidth(Minecraft minecraft) {
         String prefix = Component.translatable("overlay.pvp-overlay.jump_reset").getString() + ": ";
 
-        int width = minecraft.font.width(prefix + Component.translatable("overlay.pvp-overlay.jump_reset.perfect").getString());
-
-        int maxOffset = CONFIG.jumpResetPairWindowTicks;
-
-        if (maxOffset <= 0) {
-            return width;
+        String perfect = Component.translatable("overlay.pvp-overlay.jump_reset.perfect").getString();
+        String early = Component.translatable("overlay.pvp-overlay.jump_reset.early").getString();
+        String late = Component.translatable("overlay.pvp-overlay.jump_reset.late").getString();
+        String key = prefix + "|" + perfect + "|" + early + "|" + late + "|"
+                + CONFIG.jumpResetPairWindowTicks + "|" + CONFIG.jumpResetUnitMode
+                + "|" + CONFIG.jumpResetShowTimingLabels;
+        if (widthCacheFont == minecraft.font && key.equals(widthCacheKey)
+                && clientTickCounter - widthCacheTick < 20) {
+            return widthCacheValue;
         }
 
-        width = Math.max(width, minecraft.font.width(prefix + getJumpResetDisplayText(-maxOffset)));
-        width = Math.max(width, minecraft.font.width(prefix + getJumpResetDisplayText(maxOffset)));
-
+        int width = minecraft.font.width(prefix + perfect);
+        for (int offset = 1; offset <= CONFIG.jumpResetPairWindowTicks; offset++) {
+            width = Math.max(width, minecraft.font.width(prefix + getJumpResetDisplayText(-offset)));
+            width = Math.max(width, minecraft.font.width(prefix + getJumpResetDisplayText(offset)));
+        }
+        widthCacheTick = clientTickCounter;
+        widthCacheFont = minecraft.font;
+        widthCacheKey = key;
+        widthCacheValue = width;
         return width;
     }
 
@@ -954,6 +1014,24 @@ public class TestModClient implements ClientModInitializer {
         CONFIG.overlayGroups.add(group);
         clampGroupToScreen(Minecraft.getInstance(), group);
 
+        saveConfig();
+    }
+
+    public static void mergeOverlayGroups(String sourceId, String targetId, int visibleInsertIndex) {
+        PvPOverlayConfig.OverlayGroupConfig source = CONFIG.findGroup(sourceId);
+        PvPOverlayConfig.OverlayGroupConfig target = CONFIG.findGroup(targetId);
+        if (source == null || target == null || source == target) {
+            return;
+        }
+
+        ArrayList<String> visible = getVisibleModules(target);
+        int insertIndex = visibleInsertIndex >= visible.size()
+                ? target.modules.size()
+                : target.modules.indexOf(visible.get(Math.max(0, visibleInsertIndex)));
+
+        target.modules.addAll(insertIndex, source.modules);
+        CONFIG.overlayGroups.remove(source);
+        clampGroupToScreen(Minecraft.getInstance(), target);
         saveConfig();
     }
 
@@ -1111,7 +1189,7 @@ public class TestModClient implements ClientModInitializer {
 
         if (group != null) {
             group.backgroundColor = PvPOverlayConfig.normalizeColorHex(value, PvPOverlayConfig.DEFAULT_GROUP_BACKGROUND_COLOR);
-            saveConfig();
+            scheduleConfigSave();
         }
     }
 
@@ -1120,7 +1198,7 @@ public class TestModClient implements ClientModInitializer {
 
         if (group != null) {
             group.borderColor = PvPOverlayConfig.normalizeColorHex(value, PvPOverlayConfig.DEFAULT_GROUP_BORDER_COLOR);
-            saveConfig();
+            scheduleConfigSave();
         }
     }
 
@@ -1129,7 +1207,7 @@ public class TestModClient implements ClientModInitializer {
 
         if (group != null) {
             group.backgroundOpacityPercent = clampInt(percent, 0, 100);
-            saveConfig();
+            scheduleConfigSave();
         }
     }
 
@@ -1138,7 +1216,7 @@ public class TestModClient implements ClientModInitializer {
 
         if (group != null) {
             group.borderOpacityPercent = clampInt(percent, 0, 100);
-            saveConfig();
+            scheduleConfigSave();
         }
     }
 
@@ -1149,7 +1227,7 @@ public class TestModClient implements ClientModInitializer {
             int padding = clampInt(value, 0, 32);
             group.paddingX = padding;
             group.paddingY = padding;
-            saveConfig();
+            scheduleConfigSave();
         }
     }
 
@@ -1158,7 +1236,7 @@ public class TestModClient implements ClientModInitializer {
 
         if (group != null) {
             group.lineGap = clampInt(value, 0, 20);
-            saveConfig();
+            scheduleConfigSave();
         }
     }
 
@@ -1168,7 +1246,7 @@ public class TestModClient implements ClientModInitializer {
         if (group != null) {
             group.scalePercent = clampInt(value, 50, 200);
             clampGroupToScreen(Minecraft.getInstance(), group);
-            saveConfig();
+            scheduleConfigSave();
         }
     }
 
@@ -1301,6 +1379,7 @@ public class TestModClient implements ClientModInitializer {
             int y,
             int width,
             int height,
+            double scale,
             ArrayList<String> visibleModules,
             ArrayList<OverlayModuleRow> rows
     ) {

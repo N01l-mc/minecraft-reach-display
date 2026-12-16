@@ -8,16 +8,16 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import org.lwjgl.glfw.GLFW;
 
 import java.awt.Color;
 import java.util.Locale;
 
 public class ColorPickerScreen extends Screen {
     private static final int PICKER_WIDTH = 180;
-    private static final int PICKER_HEIGHT = 100;
+    private static final int DEFAULT_PICKER_HEIGHT = 100;
 
     private static final int HUE_WIDTH = 12;
-    private static final int HUE_HEIGHT = PICKER_HEIGHT;
 
     private static final int ALPHA_WIDTH = PICKER_WIDTH;
     private static final int ALPHA_HEIGHT = 12;
@@ -53,6 +53,10 @@ public class ColorPickerScreen extends Screen {
     private boolean draggingHue = false;
     private boolean draggingAlpha = false;
     private boolean colorDirty = false;
+    private boolean updatingHexBox;
+    private float cachedHue = Float.NaN;
+    private int pickerHeight = DEFAULT_PICKER_HEIGHT;
+    private int[][] pickerColors;
 
     private int pickerX;
     private int pickerY;
@@ -101,15 +105,24 @@ public class ColorPickerScreen extends Screen {
         int centerX = this.width / 2;
 
         pickerX = centerX - (PICKER_WIDTH + 10 + HUE_WIDTH) / 2;
-        pickerY = 46;
+        pickerY = 38;
+        int reservedBelowPicker = showAlpha ? 94 : 76;
+        pickerHeight = Math.max(12, Math.min(DEFAULT_PICKER_HEIGHT,
+                this.height - pickerY - reservedBelowPicker));
+        pickerColors = new int[(PICKER_WIDTH + PICKER_CELL_SIZE - 1) / PICKER_CELL_SIZE]
+                [(pickerHeight + PICKER_CELL_SIZE - 1) / PICKER_CELL_SIZE];
+        cachedHue = Float.NaN;
+        draggingPicker = false;
+        draggingHue = false;
+        draggingAlpha = false;
 
         hueX = pickerX + PICKER_WIDTH + 10;
         hueY = pickerY;
 
         alphaX = pickerX;
-        alphaY = pickerY + PICKER_HEIGHT + 10;
+        alphaY = pickerY + pickerHeight + 10;
 
-        selectedRowY = showAlpha ? alphaY + ALPHA_HEIGHT + 14 : pickerY + PICKER_HEIGHT + 18;
+        selectedRowY = showAlpha ? alphaY + ALPHA_HEIGHT + 14 : pickerY + pickerHeight + 18;
 
         int selectedLabelWidth = this.font.width(Component.translatable("label.pvp-overlay.color_picker.selected"));
         int selectedRowWidth = selectedLabelWidth + 6 + HEX_BOX_WIDTH + 8 + PREVIEW_WIDTH;
@@ -132,7 +145,7 @@ public class ColorPickerScreen extends Screen {
         hexBox.setMaxLength(7);
         hexBox.setValue(currentHex);
         hexBox.setResponder(value -> {
-            if (PvPOverlayConfig.isValidColorHex(value)) {
+            if (!updatingHexBox && PvPOverlayConfig.isValidColorHex(value)) {
                 setColorFromHex(value, true);
             }
         });
@@ -169,16 +182,19 @@ public class ColorPickerScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubleClick) {
+        if (click.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            return super.mouseClicked(click, doubleClick);
+        }
         double mouseX = click.x();
         double mouseY = click.y();
 
-        if (isInside(mouseX, mouseY, pickerX, pickerY, PICKER_WIDTH, PICKER_HEIGHT)) {
+        if (isInside(mouseX, mouseY, pickerX, pickerY, PICKER_WIDTH, pickerHeight)) {
             draggingPicker = true;
             updatePicker(mouseX, mouseY);
             return true;
         }
 
-        if (isInside(mouseX, mouseY, hueX, hueY, HUE_WIDTH, HUE_HEIGHT)) {
+        if (isInside(mouseX, mouseY, hueX, hueY, HUE_WIDTH, pickerHeight)) {
             draggingHue = true;
             updateHue(mouseY);
             return true;
@@ -195,6 +211,9 @@ public class ColorPickerScreen extends Screen {
 
     @Override
     public boolean mouseDragged(MouseButtonEvent click, double dragX, double dragY) {
+        if (click.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            return super.mouseDragged(click, dragX, dragY);
+        }
         if (draggingPicker) {
             updatePicker(click.x(), click.y());
             return true;
@@ -215,7 +234,7 @@ public class ColorPickerScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent click) {
-        if (draggingPicker || draggingHue || draggingAlpha) {
+        if (click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT && (draggingPicker || draggingHue || draggingAlpha)) {
             draggingPicker = false;
             draggingHue = false;
             draggingAlpha = false;
@@ -253,14 +272,23 @@ public class ColorPickerScreen extends Screen {
     }
 
     private void drawPicker(GuiGraphics graphics) {
+        if (Float.compare(cachedHue, hue) != 0) {
+            for (int x = 0; x < pickerColors.length; x++) {
+                float s = x / (float) (pickerColors.length - 1);
+                for (int y = 0; y < pickerColors[x].length; y++) {
+                    float b = 1.0f - y / (float) (pickerColors[x].length - 1);
+                    pickerColors[x][y] = Color.HSBtoRGB(hue, s, b);
+                }
+            }
+            cachedHue = hue;
+        }
+
         for (int x = 0; x < PICKER_WIDTH; x += PICKER_CELL_SIZE) {
-            float s = x / (float) (PICKER_WIDTH - 1);
             int cellRight = Math.min(pickerX + x + PICKER_CELL_SIZE, pickerX + PICKER_WIDTH);
 
-            for (int y = 0; y < PICKER_HEIGHT; y += PICKER_CELL_SIZE) {
-                float b = 1.0f - y / (float) (PICKER_HEIGHT - 1);
-                int rgb = Color.HSBtoRGB(hue, s, b) | 0xFF000000;
-                int cellBottom = Math.min(pickerY + y + PICKER_CELL_SIZE, pickerY + PICKER_HEIGHT);
+            for (int y = 0; y < pickerHeight; y += PICKER_CELL_SIZE) {
+                int rgb = pickerColors[x / PICKER_CELL_SIZE][y / PICKER_CELL_SIZE];
+                int cellBottom = Math.min(pickerY + y + PICKER_CELL_SIZE, pickerY + pickerHeight);
 
                 graphics.fill(
                         pickerX + x,
@@ -272,20 +300,20 @@ public class ColorPickerScreen extends Screen {
             }
         }
 
-        graphics.renderOutline(pickerX, pickerY, PICKER_WIDTH, PICKER_HEIGHT, 0xFFFFFFFF);
+        graphics.renderOutline(pickerX, pickerY, PICKER_WIDTH, pickerHeight, 0xFFFFFFFF);
 
         int markerX = pickerX + Math.round(saturation * (PICKER_WIDTH - 1));
-        int markerY = pickerY + Math.round((1.0f - brightness) * (PICKER_HEIGHT - 1));
+        int markerY = pickerY + Math.round((1.0f - brightness) * (pickerHeight - 1));
 
         graphics.renderOutline(markerX - 3, markerY - 3, 7, 7, 0xFFFFFFFF);
         graphics.renderOutline(markerX - 2, markerY - 2, 5, 5, 0xFF000000);
     }
 
     private void drawHueBar(GuiGraphics graphics) {
-        for (int y = 0; y < HUE_HEIGHT; y += HUE_CELL_HEIGHT) {
-            float h = y / (float) (HUE_HEIGHT - 1);
+        for (int y = 0; y < pickerHeight; y += HUE_CELL_HEIGHT) {
+            float h = y / (float) (pickerHeight - 1);
             int rgb = Color.HSBtoRGB(h, 1.0f, 1.0f) | 0xFF000000;
-            int cellBottom = Math.min(hueY + y + HUE_CELL_HEIGHT, hueY + HUE_HEIGHT);
+            int cellBottom = Math.min(hueY + y + HUE_CELL_HEIGHT, hueY + pickerHeight);
 
             graphics.fill(
                     hueX,
@@ -296,9 +324,9 @@ public class ColorPickerScreen extends Screen {
             );
         }
 
-        graphics.renderOutline(hueX, hueY, HUE_WIDTH, HUE_HEIGHT, 0xFFFFFFFF);
+        graphics.renderOutline(hueX, hueY, HUE_WIDTH, pickerHeight, 0xFFFFFFFF);
 
-        int markerY = hueY + Math.round(hue * (HUE_HEIGHT - 1));
+        int markerY = hueY + Math.round(hue * (pickerHeight - 1));
         graphics.renderOutline(hueX - 2, markerY - 2, HUE_WIDTH + 4, 5, 0xFFFFFFFF);
         graphics.renderOutline(hueX - 1, markerY - 1, HUE_WIDTH + 2, 3, 0xFF000000);
     }
@@ -306,20 +334,13 @@ public class ColorPickerScreen extends Screen {
     private void drawAlphaBar(GuiGraphics graphics) {
         drawCheckerboard(graphics, alphaX, alphaY, ALPHA_WIDTH, ALPHA_HEIGHT);
 
-        for (int x = 0; x < ALPHA_WIDTH; x += ALPHA_CELL_WIDTH) {
-            float alphaFraction = x / (float) (ALPHA_WIDTH - 1);
-            int alpha = Math.round(alphaFraction * 255.0f);
-            int transparentColor = blendOverCheckerAverage(currentRgb, alpha);
-
+        int cellCount = (ALPHA_WIDTH + ALPHA_CELL_WIDTH - 1) / ALPHA_CELL_WIDTH;
+        for (int i = 1; i < cellCount; i++) {
+            int x = i * ALPHA_CELL_WIDTH;
+            int alpha = Math.round(i * 255.0f / (cellCount - 1));
             int cellRight = Math.min(alphaX + x + ALPHA_CELL_WIDTH, alphaX + ALPHA_WIDTH);
-
-            graphics.fill(
-                    alphaX + x,
-                    alphaY,
-                    cellRight,
-                    alphaY + ALPHA_HEIGHT,
-                    0xFF000000 | transparentColor
-            );
+            graphics.fill(alphaX + x, alphaY, cellRight, alphaY + ALPHA_HEIGHT,
+                    (alpha << 24) | currentRgb);
         }
 
         graphics.renderOutline(alphaX, alphaY, ALPHA_WIDTH, ALPHA_HEIGHT, 0xFFFFFFFF);
@@ -375,20 +396,6 @@ public class ColorPickerScreen extends Screen {
         }
     }
 
-    private int blendOverCheckerAverage(int rgb, int alpha) {
-        int checkerRgb = 0xB5B5B5;
-
-        int r = blendChannel((rgb >> 16) & 0xFF, (checkerRgb >> 16) & 0xFF, alpha);
-        int g = blendChannel((rgb >> 8) & 0xFF, (checkerRgb >> 8) & 0xFF, alpha);
-        int b = blendChannel(rgb & 0xFF, checkerRgb & 0xFF, alpha);
-
-        return (r << 16) | (g << 8) | b;
-    }
-
-    private int blendChannel(int foreground, int background, int alpha) {
-        return Math.round((foreground * alpha + background * (255 - alpha)) / 255.0f);
-    }
-
     private int alphaFromPercent(int percent) {
         return Math.round(PvPOverlayConfig.clampInt(percent, 0, 100) * 255.0f / 100.0f);
     }
@@ -399,13 +406,13 @@ public class ColorPickerScreen extends Screen {
 
     private void updatePicker(double mouseX, double mouseY) {
         saturation = clampFloat((float) ((mouseX - pickerX) / (PICKER_WIDTH - 1)), 0.0f, 1.0f);
-        brightness = 1.0f - clampFloat((float) ((mouseY - pickerY) / (PICKER_HEIGHT - 1)), 0.0f, 1.0f);
+        brightness = 1.0f - clampFloat((float) ((mouseY - pickerY) / (pickerHeight - 1)), 0.0f, 1.0f);
 
         updateCurrentColor(true);
     }
 
     private void updateHue(double mouseY) {
-        hue = clampFloat((float) ((mouseY - hueY) / (HUE_HEIGHT - 1)), 0.0f, 1.0f);
+        hue = clampFloat((float) ((mouseY - hueY) / (pickerHeight - 1)), 0.0f, 1.0f);
 
         updateCurrentColor(true);
     }
@@ -420,7 +427,12 @@ public class ColorPickerScreen extends Screen {
         currentHex = String.format(Locale.US, "#%06X", currentRgb);
 
         if (hexBox != null && !hexBox.getValue().equals(currentHex)) {
-            hexBox.setValue(currentHex);
+            updatingHexBox = true;
+            try {
+                hexBox.setValue(currentHex);
+            } finally {
+                updatingHexBox = false;
+            }
         }
 
         if (markDirty) {
@@ -442,12 +454,19 @@ public class ColorPickerScreen extends Screen {
                 null
         );
 
-        hue = hsb[0];
+        if (hsb[1] > 0.0f) {
+            hue = hsb[0];
+        }
         saturation = hsb[1];
         brightness = hsb[2];
 
         if (hexBox != null && !hexBox.getValue().equals(currentHex)) {
-            hexBox.setValue(currentHex);
+            updatingHexBox = true;
+            try {
+                hexBox.setValue(currentHex);
+            } finally {
+                updatingHexBox = false;
+            }
         }
 
         if (markDirty) {
