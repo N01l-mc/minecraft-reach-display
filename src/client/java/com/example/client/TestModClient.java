@@ -24,17 +24,13 @@ import org.lwjgl.glfw.GLFW;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Iterator;
-import java.util.Locale;
 
 public class TestModClient implements ClientModInitializer {
     private static final PvPOverlayConfig CONFIG = PvPOverlayConfig.load();
     private static final Gson SNAPSHOT_GSON = new Gson();
 
-    private static String hitMainText = "-";
-    private static String hitRoundedDigit = "";
-
-    private static String takenMainText = "-";
-    private static String takenRoundedDigit = "";
+    private static double hitDistance = Double.NaN;
+    private static double takenDistance = Double.NaN;
 
     private static String jumpResetText = "-";
     private static int jumpResetColor = 0xFFFFFFFF;
@@ -141,10 +137,8 @@ public class TestModClient implements ClientModInitializer {
         previousJumpDown = minecraft.player != null && minecraft.options.keyJump.isDown();
         previousHurtTime = 0;
         clearJumpResetState();
-        hitMainText = "-";
-        hitRoundedDigit = "";
-        takenMainText = "-";
-        takenRoundedDigit = "";
+        hitDistance = Double.NaN;
+        takenDistance = Double.NaN;
     }
 
     private static void clearJumpResetState() {
@@ -844,26 +838,8 @@ public class TestModClient implements ClientModInitializer {
 
     private static void drawModuleText(GuiGraphics graphics, Minecraft minecraft, String moduleId, int x, int y) {
         switch (moduleId) {
-            case PvPOverlayConfig.MODULE_HIT -> drawDistanceLine(
-                    graphics,
-                    minecraft,
-                    x,
-                    y,
-                    Component.translatable("overlay.pvp-overlay.hit").getString() + ": ",
-                    hitMainText,
-                    hitRoundedDigit,
-                    " " + Component.translatable("overlay.pvp-overlay.blocks").getString()
-            );
-            case PvPOverlayConfig.MODULE_TAKEN -> drawDistanceLine(
-                    graphics,
-                    minecraft,
-                    x,
-                    y,
-                    Component.translatable("overlay.pvp-overlay.taken").getString() + ": ",
-                    takenMainText,
-                    takenRoundedDigit,
-                    " " + Component.translatable("overlay.pvp-overlay.blocks").getString()
-            );
+            case PvPOverlayConfig.MODULE_HIT, PvPOverlayConfig.MODULE_TAKEN ->
+                    getDistanceLine(moduleId).draw(graphics, minecraft, x, y);
             case PvPOverlayConfig.MODULE_JUMP_RESET -> drawSimpleLine(
                     graphics,
                     minecraft,
@@ -884,6 +860,13 @@ public class TestModClient implements ClientModInitializer {
         }
 
         int fontHeight = minecraft.font.lineHeight;
+        for (String module : visibleModules) {
+            if ((PvPOverlayConfig.MODULE_HIT.equals(module) || PvPOverlayConfig.MODULE_TAKEN.equals(module))
+                    && getDistanceDisplaySettings(module).shadow) {
+                fontHeight++;
+                break;
+            }
+        }
         int maxWidth = 0;
         int[] widths = new int[visibleModules.size()];
         for (int i = 0; i < visibleModules.size(); i++) {
@@ -962,8 +945,7 @@ public class TestModClient implements ClientModInitializer {
 
     private static int getModuleTextWidth(Minecraft minecraft, String moduleId) {
         return switch (moduleId) {
-            case PvPOverlayConfig.MODULE_HIT -> minecraft.font.width(hitFullText());
-            case PvPOverlayConfig.MODULE_TAKEN -> minecraft.font.width(takenFullText());
+            case PvPOverlayConfig.MODULE_HIT, PvPOverlayConfig.MODULE_TAKEN -> getDistanceLine(moduleId).width(minecraft);
             case PvPOverlayConfig.MODULE_JUMP_RESET -> Math.max(
                     minecraft.font.width(jumpResetFullText()),
                     getJumpResetStableTextWidth(minecraft)
@@ -1250,22 +1232,31 @@ public class TestModClient implements ClientModInitializer {
         }
     }
 
-    private static String hitFullText() {
-        return Component.translatable("overlay.pvp-overlay.hit").getString()
-                + ": "
-                + hitMainText
-                + hitRoundedDigit
-                + " "
-                + Component.translatable("overlay.pvp-overlay.blocks").getString();
+    public static DistanceDisplaySettings getDistanceDisplaySettings(String moduleId) {
+        return switch (moduleId) {
+            case PvPOverlayConfig.MODULE_HIT -> CONFIG.hitDisplay;
+            case PvPOverlayConfig.MODULE_TAKEN -> CONFIG.takenDisplay;
+            default -> throw new IllegalArgumentException("Not a distance module: " + moduleId);
+        };
     }
 
-    private static String takenFullText() {
-        return Component.translatable("overlay.pvp-overlay.taken").getString()
-                + ": "
-                + takenMainText
-                + takenRoundedDigit
-                + " "
-                + Component.translatable("overlay.pvp-overlay.blocks").getString();
+    public static void distanceDisplayChanged(String moduleId) {
+        getDistanceDisplaySettings(moduleId).repair();
+        scheduleConfigSave();
+    }
+
+    public static void resetDistanceDisplay(String moduleId) {
+        switch (moduleId) {
+            case PvPOverlayConfig.MODULE_HIT -> CONFIG.hitDisplay = new DistanceDisplaySettings();
+            case PvPOverlayConfig.MODULE_TAKEN -> CONFIG.takenDisplay = new DistanceDisplaySettings();
+            default -> throw new IllegalArgumentException("Not a distance module: " + moduleId);
+        }
+        saveConfig();
+    }
+
+    private static DistanceDisplay.Line getDistanceLine(String moduleId) {
+        double distance = PvPOverlayConfig.MODULE_HIT.equals(moduleId) ? hitDistance : takenDistance;
+        return DistanceDisplay.line(moduleId, getDistanceDisplaySettings(moduleId), distance);
     }
 
     private static String jumpResetFullText() {
@@ -1275,31 +1266,11 @@ public class TestModClient implements ClientModInitializer {
     }
 
     private static void setHitDistance(double distance) {
-        String[] parts = formatDistance(distance);
-        hitMainText = parts[0];
-        hitRoundedDigit = parts[1];
+        hitDistance = distance;
     }
 
     private static void setTakenDistance(double distance) {
-        String[] parts = formatDistance(distance);
-        takenMainText = parts[0];
-        takenRoundedDigit = parts[1];
-    }
-
-    private static String[] formatDistance(double distance) {
-        String formattedDistance = String.format(Locale.US, "%.4f", distance);
-
-        if (formattedDistance.contains(".")) {
-            int dotIndex = formattedDistance.indexOf(".");
-            int splitIndex = Math.min(dotIndex + 4, formattedDistance.length());
-
-            String mainText = formattedDistance.substring(0, splitIndex);
-            String roundedDigit = formattedDistance.substring(splitIndex);
-
-            return new String[]{mainText, roundedDigit};
-        }
-
-        return new String[]{formattedDistance, ""};
+        takenDistance = distance;
     }
 
     private static Vec3 getClosestPointOnBox(Vec3 point, AABB box) {
@@ -1330,30 +1301,6 @@ public class TestModClient implements ClientModInitializer {
 
     private static int clampInt(int value, int min, int max) {
         return Math.max(min, Math.min(max, value));
-    }
-
-    private static void drawDistanceLine(
-            GuiGraphics graphics,
-            Minecraft minecraft,
-            int x,
-            int y,
-            String prefix,
-            String mainText,
-            String roundedDigit,
-            String suffix
-    ) {
-        int textX = x;
-
-        graphics.drawString(minecraft.font, prefix, textX, y, 0xFFFFFFFF, false);
-        textX += minecraft.font.width(prefix);
-
-        graphics.drawString(minecraft.font, mainText, textX, y, 0xFFFFFFFF, false);
-        textX += minecraft.font.width(mainText);
-
-        graphics.drawString(minecraft.font, roundedDigit, textX, y, 0xFF888888, false);
-        textX += minecraft.font.width(roundedDigit);
-
-        graphics.drawString(minecraft.font, suffix, textX, y, 0xFFFFFFFF, false);
     }
 
     private static void drawSimpleLine(

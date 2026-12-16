@@ -2,266 +2,74 @@ package com.example.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextColor;
-import net.minecraft.resources.Identifier;
 
-public class PvPOverlayConfigScreen extends Screen {
-    private static final TextColor GREEN = TextColor.fromRgb(0x55FF55);
-    private static final TextColor RED = TextColor.fromRgb(0xFF5555);
-    private static final TextColor WHITE = TextColor.fromRgb(0xFFFFFF);
-
-    private static final int DEFAULT_MENU_OPACITY = 25;
-
-    private static final Identifier GEAR_ICON_TEXTURE = Identifier.fromNamespaceAndPath(
-            "pvp-overlay",
-            "textures/gui/config-button-gear.png"
-    );
-
-    private static final int GEAR_ICON_DRAW_SIZE = 14;
-
-    private Button jumpResetSettingsButton;
-
+public class PvPOverlayConfigScreen extends OverlaySettingsScreen {
     public PvPOverlayConfigScreen() {
-        super(Component.translatable("screen.pvp-overlay.config.title"));
+        super(null, Component.translatable("screen.pvp-overlay.config.title"));
     }
 
     @Override
-    protected void init() {
-        int centerX = this.width / 2;
+    protected void defineRows() {
+        actionRow(() -> toggleText("button.pvp-overlay.overlay", TestModClient.isOverlayEnabled()),
+                TestModClient::toggleOverlayEnabled);
+        moduleRow("button.pvp-overlay.show_hit", TestModClient::isShowHit,
+                TestModClient::toggleShowHit,
+                () -> Minecraft.getInstance().setScreen(new DistanceConfigScreen(this, PvPOverlayConfig.MODULE_HIT)),
+                Component.translatable("screen.pvp-overlay.distance_config.hit"), null);
+        moduleRow("button.pvp-overlay.show_taken", TestModClient::isShowTaken,
+                TestModClient::toggleShowTaken,
+                () -> Minecraft.getInstance().setScreen(new DistanceConfigScreen(this, PvPOverlayConfig.MODULE_TAKEN)),
+                Component.translatable("screen.pvp-overlay.distance_config.taken"),
+                Component.translatable("tooltip.pvp-overlay.taken"));
+        moduleRow("button.pvp-overlay.show_jump_reset", TestModClient::isShowJumpReset,
+                TestModClient::toggleShowJumpReset,
+                () -> Minecraft.getInstance().setScreen(new JumpResetConfigScreen(this)),
+                Component.translatable("screen.pvp-overlay.jump_reset_config.title"), null);
 
-        int buttonWidth = 200;
-        int sliderWidth = 144;
-        int resetWidth = 52;
-
-        int settingsButtonWidth = 24;
-        int jumpResetToggleWidth = buttonWidth - settingsButtonWidth - 4;
-
-        int infoButtonSize = 12;
-        int infoButtonPadding = 4;
-
-        int leftX = centerX - 205;
-        int rightX = centerX + 5;
-
-        int startY = 58;
-        int row = 28;
-
-        Button overlayButton = Button.builder(
-                overlayButtonText(),
-                button -> {
-                    TestModClient.toggleOverlayEnabled();
-                    button.setMessage(overlayButtonText());
-                }
-        ).bounds(leftX, startY, buttonWidth, 20).build();
-
-        Button hitButton = Button.builder(
-                hitButtonText(),
-                button -> {
-                    TestModClient.toggleShowHit();
-                    button.setMessage(hitButtonText());
-                }
-        ).bounds(leftX, startY + row, buttonWidth, 20).build();
-
-        Button takenButton = Button.builder(
-                takenButtonText(),
-                button -> {
-                    TestModClient.toggleShowTaken();
-                    button.setMessage(takenButtonText());
-                }
-        ).bounds(leftX, startY + row * 2, buttonWidth, 20).build();
-
-        InfoIconWidget takenInfoIcon = new InfoIconWidget(
-                leftX + buttonWidth - infoButtonSize - infoButtonPadding,
-                startY + row * 2 + infoButtonPadding,
-                infoButtonSize,
-                infoButtonSize,
-                Component.translatable("tooltip.pvp-overlay.taken")
-        );
-
-        Button jumpResetButton = Button.builder(
-                jumpResetButtonText(),
-                button -> {
-                    TestModClient.toggleShowJumpReset();
-                    button.setMessage(jumpResetButtonText());
-                }
-        ).bounds(leftX, startY + row * 3, jumpResetToggleWidth, 20).build();
-
-        jumpResetSettingsButton = Button.builder(
-                Component.literal(" "),
-                button -> Minecraft.getInstance().setScreen(new JumpResetConfigScreen(this))
-        ).bounds(leftX + jumpResetToggleWidth + 4, startY + row * 3, settingsButtonWidth, 20).build();
-
-        jumpResetSettingsButton.setTooltip(Tooltip.create(
-                Component.translatable("screen.pvp-overlay.jump_reset_config.title")
-        ));
-
-        Button forceMainHandButton = Button.builder(
-                forceMainHandButtonText(),
-                button -> {
-                    TestModClient.cycleForcedOtherPlayerMainHand();
-                    button.setMessage(forceMainHandButtonText());
-                }
-        ).bounds(rightX, startY, buttonWidth, 20).build();
-
-        InfoIconWidget forceMainHandInfoIcon = new InfoIconWidget(
-                rightX + buttonWidth - infoButtonSize - infoButtonPadding,
-                startY + infoButtonPadding,
-                infoButtonSize,
-                infoButtonSize,
-                Component.translatable("tooltip.pvp-overlay.force_main_hand")
-        );
-
-        Button changePositionButton = Button.builder(
-                Component.translatable("button.pvp-overlay.change_position"),
-                button -> Minecraft.getInstance().setScreen(new PvPOverlayPositionScreen(this))
-        ).bounds(rightX, startY + row, buttonWidth, 20).build();
-
-        Button doneButton = Button.builder(
-                Component.translatable("button.pvp-overlay.done"),
-                button -> Minecraft.getInstance().setScreen(null)
-        ).bounds(rightX, startY + row * 2, buttonWidth, 20).build();
-
-        int sliderX = centerX - 100;
-        int sliderY = startY + row * 4 + 10;
-
-        ConfigOpacitySlider opacitySlider = new ConfigOpacitySlider(
-                sliderX,
-                sliderY,
-                sliderWidth,
-                20
-        );
-
-        Button resetOpacityButton = Button.builder(
-                Component.translatable("button.pvp-overlay.reset"),
-                button -> {
-                    TestModClient.setConfigMenuOpacityPercent(DEFAULT_MENU_OPACITY);
-                    this.rebuildWidgets();
-                }
-        ).bounds(sliderX + sliderWidth + 4, sliderY, resetWidth, 20).build();
-
-        this.addRenderableWidget(overlayButton);
-        this.addRenderableWidget(hitButton);
-        this.addRenderableWidget(takenButton);
-        this.addRenderableWidget(takenInfoIcon);
-        this.addRenderableWidget(jumpResetButton);
-        this.addRenderableWidget(jumpResetSettingsButton);
-        this.addRenderableWidget(forceMainHandButton);
-        this.addRenderableWidget(forceMainHandInfoIcon);
-        this.addRenderableWidget(changePositionButton);
-        this.addRenderableWidget(doneButton);
-        this.addRenderableWidget(opacitySlider);
-        this.addRenderableWidget(resetOpacityButton);
+        row((x,y,w) -> {
+            Button b = button(mainHandText(), x,y,w-18, () -> {
+                TestModClient.cycleForcedOtherPlayerMainHand();
+                rebuildWidgets();
+            });
+            addRenderableWidget(new InfoIconWidget(x+w-14,y+4,12,12,
+                    Component.translatable("tooltip.pvp-overlay.force_main_hand")));
+        });
+        navigationRow(Component.translatable("button.pvp-overlay.change_position"),
+                () -> Minecraft.getInstance().setScreen(new PvPOverlayPositionScreen(this)));
+        sliderRow("slider.pvp-overlay.opacity",0,100,TestModClient.getConfigMenuOpacityPercent(),
+                TestModClient::setConfigMenuOpacityPercent,25,
+                Component.translatable("label.pvp-overlay.menu_opacity"));
     }
 
-    @Override
-    public boolean keyPressed(KeyEvent input) {
-        if (TestModClient.isOpenConfigKey(input)) {
-            Minecraft.getInstance().setScreen(null);
-            return true;
-        }
-
-        return super.keyPressed(input);
+    private Component mainHandText() {
+        return Component.translatable("button.pvp-overlay.force_main_hand").append(": ")
+                .append(TestModClient.getForcedOtherPlayerMainHandText().copy()
+                        .withStyle(style -> style.withColor(TestModClient.getForcedOtherPlayerMainHand()==0
+                                ? 0xFF5555 : 0x55FF55)));
     }
 
-    @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        TestModClient.drawConfigMenuBackdrop(graphics, this.width, this.height);
-
-        graphics.drawCenteredString(
-                this.font,
-                this.title,
-                this.width / 2,
-                26,
-                0xFFFFFFFF
-        );
-
-        super.render(graphics, mouseX, mouseY, delta);
-
-        if (jumpResetSettingsButton != null) {
-            drawGearIcon(graphics, jumpResetSettingsButton);
-        }
-    }
-
-    private Component overlayButtonText() {
-        return settingText("button.pvp-overlay.overlay", TestModClient.isOverlayEnabled());
-    }
-
-    private Component hitButtonText() {
-        return settingText("button.pvp-overlay.show_hit", TestModClient.isShowHit());
-    }
-
-    private Component takenButtonText() {
-        return settingText("button.pvp-overlay.show_taken", TestModClient.isShowTaken());
-    }
-
-    private Component jumpResetButtonText() {
-        return settingText("button.pvp-overlay.show_jump_reset", TestModClient.isShowJumpReset());
-    }
-
-    private Component forceMainHandButtonText() {
-        MutableComponent component = Component.translatable("button.pvp-overlay.force_main_hand")
-                .append(": ")
-                .withStyle(Style.EMPTY.withColor(WHITE));
-
-        MutableComponent state = TestModClient.getForcedOtherPlayerMainHandText().copy()
-                .withStyle(Style.EMPTY.withColor(TestModClient.getForcedOtherPlayerMainHand() == 0 ? RED : GREEN));
-
-        return component.append(state);
-    }
-
-    private Component settingText(String labelKey, boolean value) {
-        MutableComponent component = Component.translatable(labelKey)
-                .append(": ")
-                .withStyle(Style.EMPTY.withColor(WHITE));
-
-        MutableComponent state = Component.translatable(value ? "state.pvp-overlay.on" : "state.pvp-overlay.off")
-                .withStyle(Style.EMPTY.withColor(value ? GREEN : RED));
-
-        return component.append(state);
-    }
-
-    private void drawGearIcon(GuiGraphics graphics, Button button) {
-        int startX = button.getX() + (button.getWidth() - GEAR_ICON_DRAW_SIZE) / 2;
-        int startY = button.getY() + (button.getHeight() - GEAR_ICON_DRAW_SIZE) / 2;
-
-        int iconColor = getButtonIconColor(button);
-
-        graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
-                GEAR_ICON_TEXTURE,
-                startX,
-                startY,
-                0.0F,
-                0.0F,
-                GEAR_ICON_DRAW_SIZE,
-                GEAR_ICON_DRAW_SIZE,
-                GEAR_ICON_DRAW_SIZE,
-                GEAR_ICON_DRAW_SIZE,
-                iconColor
-        );
-    }
-
-    private int getButtonIconColor(Button button) {
-        if (!button.active) {
-            return 0xFFA0A0A0;
-        }
-
-        if (button.isHoveredOrFocused()) {
-            return 0xFFFFFFFF;
-        }
-
-        return 0xFFE0E0E0;
+    private void moduleRow(String key, java.util.function.BooleanSupplier enabled, Runnable toggle,
+                           Runnable openSettings, Component settingsTitle, Component info) {
+        row((x,y,w) -> {
+            int gearX = x+w-24;
+            int toggleWidth = w-28-(info==null ? 0 : 18);
+            button(toggleText(key,enabled.getAsBoolean()),x,y,toggleWidth, () -> {
+                toggle.run();
+                rebuildWidgets();
+            });
+            if (info!=null) {
+                addRenderableWidget(new InfoIconWidget(gearX-16,y+4,12,12,info));
+            }
+            Button gear = button(Component.literal(" "),gearX,y,24,openSettings);
+            gear.setTooltip(Tooltip.create(settingsTitle));
+            icon(gear,GEAR);
+        });
     }
 
     private static class InfoIconWidget extends AbstractWidget {
@@ -306,32 +114,4 @@ public class PvPOverlayConfigScreen extends Screen {
         }
     }
 
-    private static class ConfigOpacitySlider extends AbstractSliderButton {
-        public ConfigOpacitySlider(int x, int y, int width, int height) {
-            super(
-                    x,
-                    y,
-                    width,
-                    height,
-                    opacityText(TestModClient.getConfigMenuOpacityPercent()),
-                    TestModClient.getConfigMenuOpacityPercent() / 100.0
-            );
-        }
-
-        @Override
-        protected void updateMessage() {
-            int percent = (int) Math.round(this.value * 100.0);
-            this.setMessage(opacityText(percent));
-        }
-
-        @Override
-        protected void applyValue() {
-            int percent = (int) Math.round(this.value * 100.0);
-            TestModClient.setConfigMenuOpacityPercent(percent);
-        }
-
-        private static Component opacityText(int percent) {
-            return Component.translatable("slider.pvp-overlay.opacity", percent);
-        }
-    }
 }

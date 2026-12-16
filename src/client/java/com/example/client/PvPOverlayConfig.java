@@ -51,6 +51,8 @@ public class PvPOverlayConfig {
     public boolean overlayEnabled = true;
     public boolean showHit = true;
     public boolean showTaken = true;
+    public DistanceDisplaySettings hitDisplay = new DistanceDisplaySettings();
+    public DistanceDisplaySettings takenDisplay = new DistanceDisplaySettings();
     public boolean showJumpReset = true;
 
     public int jumpResetPairWindowTicks = DEFAULT_JUMP_RESET_PAIR_WINDOW_TICKS;
@@ -134,6 +136,10 @@ public class PvPOverlayConfig {
     }
 
     public void clampAndRepair() {
+        if (hitDisplay == null) hitDisplay = new DistanceDisplaySettings();
+        if (takenDisplay == null) takenDisplay = new DistanceDisplaySettings();
+        hitDisplay.repair();
+        takenDisplay.repair();
         configMenuOpacityPercent = clampInt(configMenuOpacityPercent, 0, 100);
         forcedOtherPlayerMainHand = clampInt(forcedOtherPlayerMainHand, 0, 2);
 
