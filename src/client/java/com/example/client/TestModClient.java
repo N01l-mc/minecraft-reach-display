@@ -44,8 +44,9 @@ public class TestModClient implements ClientModInitializer {
     private static double lastMissGap = Double.NaN;
     private static boolean lastGenericMiss = false;
     private static boolean lastAimMiss = false;
+    private static double lastAimAngle = Double.NaN;
     private static long lastMissTick = -1;
-    private static DistanceDisplay.Line missLineCache;
+    private static MissAnalysisDisplay.RenderLine missLineCache;
     private static long missLineTick = -1;
     private static net.minecraft.client.gui.Font missWidthFont;
     private static long missWidthTick = -1;
@@ -504,14 +505,14 @@ public class TestModClient implements ClientModInitializer {
     }
 
     public static void recordMissAnalysis(double gap, boolean genericMiss) {
-        recordMissResult(gap, genericMiss, false);
+        recordMissResult(gap, genericMiss, false, Double.NaN);
     }
 
-    public static void recordAimMiss(double gap) {
-        recordMissResult(gap, false, true);
+    public static void recordAimMiss(double gap, double angle) {
+        recordMissResult(gap, false, true, angle);
     }
 
-    private static void recordMissResult(double gap, boolean genericMiss, boolean aim) {
+    private static void recordMissResult(double gap, boolean genericMiss, boolean aim, double angle) {
         Minecraft client = Minecraft.getInstance();
         if (!client.isSameThread() || client.player == null || client.level == null
                 || !isMissAnalysisActive()) return;
@@ -519,6 +520,7 @@ public class TestModClient implements ClientModInitializer {
         lastMissGap = gap;
         lastGenericMiss = genericMiss;
         lastAimMiss = aim;
+        lastAimAngle = angle;
         lastMissTick = clientTickCounter;
         missLineCache = null;
     }
@@ -527,6 +529,7 @@ public class TestModClient implements ClientModInitializer {
         lastMissGap = Double.NaN;
         lastGenericMiss = false;
         lastAimMiss = false;
+        lastAimAngle = Double.NaN;
         lastMissTick = -1;
         missLineCache = null;
     }
@@ -536,11 +539,11 @@ public class TestModClient implements ClientModInitializer {
             clearMissResult();
     }
 
-    private static DistanceDisplay.Line getMissAnalysisLine() {
+    private static MissAnalysisDisplay.RenderLine getMissAnalysisLine() {
         if (missLineCache == null || clientTickCounter - missLineTick >= 20) {
             missLineCache = lastAimMiss
-                    ? MissAnalysisDisplay.aimLine(CONFIG.missAnalysis, lastMissGap)
-                    : MissAnalysisDisplay.line(CONFIG.missAnalysis, lastMissGap, lastGenericMiss);
+                    ? MissAnalysisDisplay.renderAim(CONFIG.missAnalysis, lastMissGap, lastAimAngle)
+                    : MissAnalysisDisplay.renderDistance(CONFIG.missAnalysis, lastMissGap, lastGenericMiss);
             missLineTick = clientTickCounter;
         }
         return missLineCache;
@@ -1033,8 +1036,10 @@ public class TestModClient implements ClientModInitializer {
             case PvPOverlayConfig.MODULE_HIT, PvPOverlayConfig.MODULE_TAKEN ->
                     getDistanceLine(moduleId).draw(graphics, minecraft, x, y);
             case PvPOverlayConfig.MODULE_MISS_ANALYSIS -> {
-                DistanceDisplay.Line line = editorMode && lastMissTick < 0
-                        ? MissAnalysisDisplay.line(CONFIG.missAnalysis, 0.142, false)
+                MissAnalysisDisplay.RenderLine line = editorMode && lastMissTick < 0
+                        ? (CONFIG.missAnalysis.aimEnabled
+                            ? MissAnalysisDisplay.renderAim(CONFIG.missAnalysis, 0.083, 2.37)
+                            : MissAnalysisDisplay.renderDistance(CONFIG.missAnalysis, 0.142, false))
                         : getMissAnalysisLine();
                 line.draw(graphics, minecraft, x, y);
             }
@@ -1458,6 +1463,7 @@ public class TestModClient implements ClientModInitializer {
     public static void distanceDisplayChanged(String moduleId) {
         getDistanceDisplaySettings(moduleId).repair();
         if (PvPOverlayConfig.MODULE_MISS_ANALYSIS.equals(moduleId) || MissAnalysisSettings.AIM_DISPLAY_ID.equals(moduleId)) {
+            CONFIG.missAnalysis.repair();
             missLineCache = null;
             missWidthFont = null;
         }
@@ -1474,7 +1480,7 @@ public class TestModClient implements ClientModInitializer {
                 missWidthFont = null;
             }
             case MissAnalysisSettings.AIM_DISPLAY_ID -> {
-                CONFIG.missAnalysis.aimDisplay = MissAnalysisSettings.defaultDisplay();
+                CONFIG.missAnalysis.resetAimText();
                 missLineCache = null;
                 missWidthFont = null;
             }

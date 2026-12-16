@@ -23,7 +23,7 @@ public final class MissAnalysisHooks {
     private static Vec3 origin, direction;
     private static double range, minRange;
     private static AimResult preBlockAim;
-    private record AimResult(LivingEntity entity, Vec3 point, double gap) {}
+    private record AimResult(LivingEntity entity, Vec3 point, double gap, double angle) {}
 
     private MissAnalysisHooks() {}
 
@@ -89,7 +89,7 @@ public final class MissAnalysisHooks {
                 }
                 if (aim != null && eligibleTarget(mc, aim.entity())
                         && unobscured(mc, mc.player.getEyePosition(), aim.point(), aim.entity())) {
-                    TestModClient.recordAimMiss(aim.gap());
+                    TestModClient.recordAimMiss(aim.gap(), aim.angle());
                 } else if (clickPick.getType() == HitResult.Type.MISS && TestModClient.getMissAnalysisSettings().showNoTarget) {
                     TestModClient.recordMissAnalysis(Double.NaN, true);
                 }
@@ -189,10 +189,15 @@ public final class MissAnalysisHooks {
 
             Vec3 point = new Vec3(closest.x(), closest.y(), closest.z());
             if (!unobscured(mc, origin, point, living)) continue;
-            best = new AimResult(living, point, closest.gap());
+            best = new AimResult(living, point, closest.gap(), Double.NaN);
             bestDepth = closest.rayT();
         }
-        return best;
+        if (best == null) return null;
+        AABB box = best.entity().getBoundingBox();
+        double angle = AimMissGeometry.minimumDegrees(origin.x, origin.y, origin.z,
+                direction.x, direction.y, direction.z,
+                box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ);
+        return new AimResult(best.entity(), best.point(), best.gap(), angle);
     }
 
     private static boolean eligibleTarget(Minecraft mc, LivingEntity living) {

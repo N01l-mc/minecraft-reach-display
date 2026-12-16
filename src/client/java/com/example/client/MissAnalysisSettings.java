@@ -12,6 +12,14 @@ public final class MissAnalysisSettings {
     public boolean aimEnabled = true;
     public int aimToleranceTenths = DEFAULT_AIM_TENTHS;
     public DistanceDisplaySettings aimDisplay = defaultDisplay();
+    public DistanceDisplaySettings aimAngleDisplay = defaultAngleDisplay();
+    public static final String[] AIM_MODES = {"blocks", "degrees", "both"};
+    public static final String[] ANGLE_SUFFIXES = {"standard", "lower", "capital", "b", "none", "custom"};
+    public static final String[] AIM_JOINS = {"parentheses", "slash", "pipe", "comma", "space", "custom"};
+    public String aimMode = "blocks";
+    public String aimJoin = "parentheses";
+    public String aimCustomJoin = "";
+    public String aimJoinColor = "#FFFFFF";
     public DistanceDisplaySettings display = defaultDisplay();
 
     public static DistanceDisplaySettings defaultDisplay() {
@@ -20,6 +28,22 @@ public final class MissAnalysisSettings {
         s.highlightLastDigit = false;
         s.valueColor = "#FF5555";
         return s;
+    }
+
+    public static DistanceDisplaySettings defaultAngleDisplay() {
+        DistanceDisplaySettings s = defaultDisplay();
+        s.decimals = 2;
+        s.spaceBeforeSuffix = false;
+        return s;
+    }
+
+    public void resetAimText() {
+        aimDisplay = defaultDisplay();
+        aimAngleDisplay = defaultAngleDisplay();
+        aimMode = "blocks";
+        aimJoin = "parentheses";
+        aimCustomJoin = "";
+        aimJoinColor = "#FFFFFF";
     }
 
     public double aimTolerance() { return aimToleranceTenths / 10.0; }
@@ -32,5 +56,17 @@ public final class MissAnalysisSettings {
         aimToleranceTenths = Math.max(1, Math.min(10, aimToleranceTenths));
         if (aimDisplay == null) aimDisplay = defaultDisplay();
         aimDisplay.repair();
+        if (aimAngleDisplay == null) aimAngleDisplay = defaultAngleDisplay();
+        aimAngleDisplay.repair();
+        aimAngleDisplay.suffixMode = valid(aimAngleDisplay.suffixMode, ANGLE_SUFFIXES, "standard");
+        aimMode = valid(aimMode, AIM_MODES, "blocks");
+        aimJoin = valid(aimJoin, AIM_JOINS, "parentheses");
+        aimCustomJoin = DistanceDisplaySettings.sanitize(aimCustomJoin, DistanceDisplaySettings.SUFFIX_LIMIT);
+        aimJoinColor = PvPOverlayConfig.normalizeColorHex(aimJoinColor, "#FFFFFF");
+    }
+
+    private static String valid(String value, String[] choices, String fallback) {
+        for (String choice : choices) if (choice.equals(value)) return choice;
+        return fallback;
     }
 }
