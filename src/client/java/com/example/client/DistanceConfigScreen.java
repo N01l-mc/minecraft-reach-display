@@ -46,7 +46,7 @@ public final class DistanceConfigScreen extends OverlaySettingsScreen {
 
         displayColor("prefix_color", s.prefixColor, v -> s.prefixColor=v, "#FFFFFF");
         displayColor("value_color", s.valueColor, v -> s.valueColor=v,
-                PvPOverlayConfig.MODULE_MISS_ANALYSIS.equals(moduleId) ? "#FF5555" : "#FFFFFF");
+                (PvPOverlayConfig.MODULE_MISS_ANALYSIS.equals(moduleId) || MissAnalysisSettings.AIM_DISPLAY_ID.equals(moduleId)) ? "#FF5555" : "#FFFFFF");
         displayColor("suffix_color", s.suffixColor, v -> s.suffixColor=v, "#FFFFFF");
         actionRow(() -> toggleText("button.pvp-overlay.distance.highlight_last_digit", s.highlightLastDigit),
                 () -> {s.highlightLastDigit=!s.highlightLastDigit; changed();});
@@ -134,6 +134,8 @@ public final class DistanceConfigScreen extends OverlaySettingsScreen {
         Minecraft mc = Minecraft.getInstance();
         DistanceDisplay.Line line = PvPOverlayConfig.MODULE_MISS_ANALYSIS.equals(moduleId)
                 ? MissAnalysisDisplay.line(TestModClient.getMissAnalysisSettings(), 0.142, false)
+                : MissAnalysisSettings.AIM_DISPLAY_ID.equals(moduleId)
+                ? MissAnalysisDisplay.aimLine(TestModClient.getMissAnalysisSettings(), 0.083)
                 : DistanceDisplay.line(moduleId, settings(), value);
         float scale = Math.min(1f, (width-20f)/Math.max(1,line.width(mc)));
         scale = Math.max(0.01f, scale);

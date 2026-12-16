@@ -21,7 +21,9 @@ public final class MissAnalysisHooks {
     private static boolean clickActive, swung;
     private static HitResult clickPick;
     private static Vec3 origin, direction;
-    private static double range;
+    private static double range, minRange;
+    private static AimResult preBlockAim;
+    private record AimResult(LivingEntity entity, Vec3 point, double gap) {}
 
     private MissAnalysisHooks() {}
 
@@ -54,7 +56,13 @@ public final class MissAnalysisHooks {
         if (clickPick == observedPick && mc.player == observedPlayer && mc.level == observedLevel) {
             origin = observedOrigin;
             direction = observedDirection.normalize();
-            range = mc.player.entityAttackRange().effectiveMaxRange(mc.player);
+            var attackRange = mc.player.entityAttackRange();
+            range = attackRange.effectiveMaxRange(mc.player);
+            minRange = attackRange.effectiveMinRange(mc.player);
+            // Mining can remove a block before swing/return. For a BLOCK pick freeze
+            // the candidate and verify visibility BEFORE vanilla can change that block.
+            if (clickPick.getType() == HitResult.Type.BLOCK && TestModClient.getMissAnalysisSettings().aimEnabled)
+                preBlockAim = measureAim(mc);
         }
     }
 
@@ -74,8 +82,18 @@ public final class MissAnalysisHooks {
 
             double gap = measure(mc);
             if (Double.isFinite(gap)) TestModClient.recordMissAnalysis(gap, false);
-            else if (clickPick.getType() == HitResult.Type.MISS && TestModClient.getMissAnalysisSettings().showNoTarget)
-                TestModClient.recordMissAnalysis(Double.NaN, true);
+            else {
+                AimResult aim = null;
+                if (TestModClient.getMissAnalysisSettings().aimEnabled) {
+                    aim = clickPick.getType() == HitResult.Type.BLOCK ? preBlockAim : measureAim(mc);
+                }
+                if (aim != null && eligibleTarget(mc, aim.entity())
+                        && unobscured(mc, mc.player.getEyePosition(), aim.point(), aim.entity())) {
+                    TestModClient.recordAimMiss(aim.gap());
+                } else if (clickPick.getType() == HitResult.Type.MISS && TestModClient.getMissAnalysisSettings().showNoTarget) {
+                    TestModClient.recordMissAnalysis(Double.NaN, true);
+                }
+            }
             // Ordinary block mining without a visible distance candidate is neutral.
         } finally {
             clearClick();
@@ -128,6 +146,82 @@ public final class MissAnalysisHooks {
         return MissGeometry.distanceGap(nearestDistance, range, limit, wall);
     }
 
+    /** Near-miss search, only during an attack attempt, never during rendering. */
+    private static AimResult measureAim(Minecraft mc) {
+        var settings = TestModClient.getMissAnalysisSettings();
+        if (!Double.isFinite(range) || !Double.isFinite(minRange) || range <= 0 || range < minRange
+                || direction.lengthSqr() < 0.99) return null;
+        double limit = Math.min(range, MissGeometry.MAX_ANALYSIS_DISTANCE);
+        Vec3 end = origin.add(direction.scale(limit));
+        double wall = Math.min(blockDistance(mc, end, ClipContext.Block.OUTLINE),
+                blockDistance(mc, end, ClipContext.Block.COLLIDER));
+        if (clickPick.getType() == HitResult.Type.BLOCK)
+            wall = Math.min(wall, origin.distanceTo(clickPick.getLocation()));
+        limit = Math.min(limit, wall);
+        if (limit <= MissGeometry.EPSILON) return null;
+        double tolerance = settings.aimTolerance();
+        Vec3 visibleEnd = origin.add(direction.scale(limit));
+        var candidates = mc.level.getEntities(mc.player, new AABB(origin, visibleEnd).inflate(tolerance + 0.001),
+                e -> e.isPickable() && !e.isSpectator());
+
+        // If the actual ray already touches a hitbox within this range, a sideways
+        // miss cannot be inferred. Distance Miss is handled independently first.
+        for (Entity entity : candidates) {
+            AABB b = entity.getBoundingBox();
+            if (Double.isFinite(MissGeometry.firstIntersection(origin.x, origin.y, origin.z,
+                    direction.x, direction.y, direction.z, limit,
+                    b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ))) return null;
+        }
+
+        AimResult best = null;
+        double bestDepth = Double.POSITIVE_INFINITY;
+        for (Entity entity : candidates) {
+            if (!(entity instanceof LivingEntity living) || !eligibleTarget(mc, living)) continue;
+            AABB b = living.getBoundingBox();
+            var closest = AimMissGeometry.closest(origin.x, origin.y, origin.z,
+                    direction.x, direction.y, direction.z, limit,
+                    b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ);
+            if (!AimMissGeometry.eligible(closest, origin.x, origin.y, origin.z,
+                    direction.x, direction.y, direction.z, minRange, Math.min(range, MissGeometry.MAX_ANALYSIS_DISTANCE),
+                    limit, tolerance)) continue;
+            if (best != null && (closest.gap() > best.gap()
+                    || (closest.gap() == best.gap() && closest.rayT() >= bestDepth))) continue;
+
+            Vec3 point = new Vec3(closest.x(), closest.y(), closest.z());
+            if (!unobscured(mc, origin, point, living)) continue;
+            best = new AimResult(living, point, closest.gap());
+            bestDepth = closest.rayT();
+        }
+        return best;
+    }
+
+    private static boolean eligibleTarget(Minecraft mc, LivingEntity living) {
+        return living.isAlive() && !living.isInvisible() && !living.isInvisibleTo(mc.player)
+                && living.isPickable() && !living.isSpectator()
+                && (!TestModClient.getMissAnalysisSettings().playersOnly || living instanceof Player);
+    }
+
+    /** Conservative point visibility, including nearer pickable entities. */
+    private static boolean unobscured(Minecraft mc, Vec3 eye, Vec3 point, Entity target) {
+        if (mc.level.clip(new ClipContext(eye, point, ClipContext.Block.OUTLINE,
+                ClipContext.Fluid.NONE, mc.player)).getType() == HitResult.Type.BLOCK
+                || mc.level.clip(new ClipContext(eye, point, ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, mc.player)).getType() == HitResult.Type.BLOCK) return false;
+        Vec3 ray = point.subtract(eye);
+        double length = ray.length();
+        if (length <= MissGeometry.EPSILON) return false;
+        Vec3 unit = ray.scale(1.0 / length);
+        for (Entity blocker : mc.level.getEntities(mc.player, new AABB(eye, point).inflate(0.001),
+                e -> e != target && e.isPickable() && !e.isSpectator())) {
+            AABB b = blocker.getBoundingBox();
+            double d = MissGeometry.firstIntersection(eye.x, eye.y, eye.z,
+                    unit.x, unit.y, unit.z, length,
+                    b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ);
+            if (d < length - MissGeometry.EPSILON) return false;
+        }
+        return true;
+    }
+
     private static double blockDistance(Minecraft mc, Vec3 end, ClipContext.Block shape) {
         HitResult hit = mc.level.clip(new ClipContext(origin, end, shape, ClipContext.Fluid.NONE, mc.player));
         return hit.getType() == HitResult.Type.BLOCK ? origin.distanceTo(hit.getLocation()) : Double.POSITIVE_INFINITY;
@@ -144,7 +238,8 @@ public final class MissAnalysisHooks {
         clickActive = swung = false;
         clickPick = null;
         origin = direction = null;
-        range = Double.NaN;
+        range = minRange = Double.NaN;
+        preBlockAim = null;
     }
 
     public static void clear() {

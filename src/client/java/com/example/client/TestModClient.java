@@ -43,6 +43,7 @@ public class TestModClient implements ClientModInitializer {
 
     private static double lastMissGap = Double.NaN;
     private static boolean lastGenericMiss = false;
+    private static boolean lastAimMiss = false;
     private static long lastMissTick = -1;
     private static DistanceDisplay.Line missLineCache;
     private static long missLineTick = -1;
@@ -503,12 +504,21 @@ public class TestModClient implements ClientModInitializer {
     }
 
     public static void recordMissAnalysis(double gap, boolean genericMiss) {
+        recordMissResult(gap, genericMiss, false);
+    }
+
+    public static void recordAimMiss(double gap) {
+        recordMissResult(gap, false, true);
+    }
+
+    private static void recordMissResult(double gap, boolean genericMiss, boolean aim) {
         Minecraft client = Minecraft.getInstance();
         if (!client.isSameThread() || client.player == null || client.level == null
                 || !isMissAnalysisActive()) return;
         synchronizeCombatSession(client);
         lastMissGap = gap;
         lastGenericMiss = genericMiss;
+        lastAimMiss = aim;
         lastMissTick = clientTickCounter;
         missLineCache = null;
     }
@@ -516,6 +526,7 @@ public class TestModClient implements ClientModInitializer {
     public static void clearMissResult() {
         lastMissGap = Double.NaN;
         lastGenericMiss = false;
+        lastAimMiss = false;
         lastMissTick = -1;
         missLineCache = null;
     }
@@ -527,7 +538,9 @@ public class TestModClient implements ClientModInitializer {
 
     private static DistanceDisplay.Line getMissAnalysisLine() {
         if (missLineCache == null || clientTickCounter - missLineTick >= 20) {
-            missLineCache = MissAnalysisDisplay.line(CONFIG.missAnalysis, lastMissGap, lastGenericMiss);
+            missLineCache = lastAimMiss
+                    ? MissAnalysisDisplay.aimLine(CONFIG.missAnalysis, lastMissGap)
+                    : MissAnalysisDisplay.line(CONFIG.missAnalysis, lastMissGap, lastGenericMiss);
             missLineTick = clientTickCounter;
         }
         return missLineCache;
@@ -1055,7 +1068,8 @@ public class TestModClient implements ClientModInitializer {
             if (((PvPOverlayConfig.MODULE_HIT.equals(module) || PvPOverlayConfig.MODULE_TAKEN.equals(module))
                     && getDistanceDisplaySettings(module).shadow)
                     || (PvPOverlayConfig.MODULE_HIT_ANALYSIS.equals(module) && CONFIG.hitAnalysis.shadow)
-                    || (PvPOverlayConfig.MODULE_MISS_ANALYSIS.equals(module) && CONFIG.missAnalysis.display.shadow)) {
+                    || (PvPOverlayConfig.MODULE_MISS_ANALYSIS.equals(module) && (CONFIG.missAnalysis.display.shadow
+                    || (CONFIG.missAnalysis.aimEnabled && CONFIG.missAnalysis.aimDisplay.shadow)))) {
                 fontHeight++;
                 break;
             }
@@ -1436,13 +1450,14 @@ public class TestModClient implements ClientModInitializer {
             case PvPOverlayConfig.MODULE_HIT -> CONFIG.hitDisplay;
             case PvPOverlayConfig.MODULE_TAKEN -> CONFIG.takenDisplay;
             case PvPOverlayConfig.MODULE_MISS_ANALYSIS -> CONFIG.missAnalysis.display;
+            case MissAnalysisSettings.AIM_DISPLAY_ID -> CONFIG.missAnalysis.aimDisplay;
             default -> throw new IllegalArgumentException("Not a distance module: " + moduleId);
         };
     }
 
     public static void distanceDisplayChanged(String moduleId) {
         getDistanceDisplaySettings(moduleId).repair();
-        if (PvPOverlayConfig.MODULE_MISS_ANALYSIS.equals(moduleId)) {
+        if (PvPOverlayConfig.MODULE_MISS_ANALYSIS.equals(moduleId) || MissAnalysisSettings.AIM_DISPLAY_ID.equals(moduleId)) {
             missLineCache = null;
             missWidthFont = null;
         }
@@ -1455,6 +1470,11 @@ public class TestModClient implements ClientModInitializer {
             case PvPOverlayConfig.MODULE_TAKEN -> CONFIG.takenDisplay = new DistanceDisplaySettings();
             case PvPOverlayConfig.MODULE_MISS_ANALYSIS -> {
                 CONFIG.missAnalysis.display = MissAnalysisSettings.defaultDisplay();
+                missLineCache = null;
+                missWidthFont = null;
+            }
+            case MissAnalysisSettings.AIM_DISPLAY_ID -> {
+                CONFIG.missAnalysis.aimDisplay = MissAnalysisSettings.defaultDisplay();
                 missLineCache = null;
                 missWidthFont = null;
             }

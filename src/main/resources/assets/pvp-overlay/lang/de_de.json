@@ -142,10 +142,18 @@
   "button.pvp-overlay.show_miss_analysis": "Fehlschlaganalyse anzeigen",
   "screen.pvp-overlay.miss_analysis_config.title": "Fehlschlaganalyse-Konfiguration",
   "screen.pvp-overlay.distance_config.miss_analysis": "Distanzfehler-Text einstellen",
-  "tooltip.pvp-overlay.miss_analysis": "Schätzt nach einem Schlag den zusätzlichen Abstand zur ersten sichtbaren Hitbox entlang des letzten Vanilla-Blickstrahls. Verwendet die aktuelle clientseitige Angriffsreichweite und bestätigt keine Treffer auf dem Server. Keine Ziele hinter Blöcken, keine Zielkorrektur. Seitliche Fehlschläge folgen später.",
+  "tooltip.pvp-overlay.miss_analysis": "Schätzt bei einem Schlag die fehlende Reichweite entlang des Blickstrahls oder den seitlichen Abstand zu einer sichtbaren, erreichbaren Hitbox. Rein clientseitig; keine Trefferbestätigung durch den Server, keine Zielkorrektur, keine Ziele hinter Blöcken.",
   "button.pvp-overlay.miss_analysis.players_only": "Nur Spieler*innen",
   "button.pvp-overlay.miss_analysis.generic": "Fehlschlag ohne Distanz anzeigen",
   "slider.pvp-overlay.miss_analysis.extra_blocks": "Zus. Reichweite (Blöcke): %s",
   "label.pvp-overlay.miss_analysis.extra_blocks": "Zusätzliche Suchreichweite",
-  "button.pvp-overlay.hit_analysis.cooldown_decimals": "Aufladungs-Nachkommastellen"
+  "button.pvp-overlay.hit_analysis.cooldown_decimals": "Aufladungs-Nachkommastellen",
+  "overlay.pvp-overlay.aim_miss": "Zielfehler",
+  "overlay.pvp-overlay.distance.aim_miss.short": "Z",
+  "overlay.pvp-overlay.distance.aim_miss.upper": "ZIELFEHLER",
+  "overlay.pvp-overlay.distance.aim_miss.lower": "zielfehler",
+  "button.pvp-overlay.miss_analysis.aim": "Zielfehler analysieren",
+  "slider.pvp-overlay.miss_analysis.aim_tolerance": "Aim-Toleranz: %s Blöcke",
+  "label.pvp-overlay.miss_analysis.aim_tolerance": "Aim-Toleranz",
+  "screen.pvp-overlay.distance_config.aim_miss": "Zielfehler-Text einstellen"
 }

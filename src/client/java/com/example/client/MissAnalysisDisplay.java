@@ -20,6 +20,10 @@ public final class MissAnalysisDisplay {
                 base.prefixColor(), base.valueColor(), base.lastColor(), base.suffixColor(), base.shadow());
     }
 
+    public static DistanceDisplay.Line aimLine(MissAnalysisSettings settings, double gap) {
+        return DistanceDisplay.line(MissAnalysisSettings.AIM_DISPLAY_ID, settings.aimDisplay, gap);
+    }
+
     public static int stableWidth(Minecraft mc, MissAnalysisSettings settings) {
         DistanceDisplay.Line example = line(settings, settings.extraBlocks, false);
         int digitWidth = 0;
@@ -29,6 +33,14 @@ public final class MissAnalysisDisplay {
                 + (decimals > 0 ? mc.font.width(".") : 0);
         int numeric = mc.font.width(example.prefix()) + numberWidth + mc.font.width(example.suffix())
                 + (example.shadow() ? 1 : 0);
+        if (settings.aimEnabled) {
+            var aim = aimLine(settings, settings.aimTolerance());
+            int aimDecimals = settings.aimDisplay.decimals;
+            int aimWidth = mc.font.width(aim.prefix()) + digitWidth * (1 + aimDecimals)
+                    + (aimDecimals > 0 ? mc.font.width(".") : 0)
+                    + mc.font.width(aim.suffix()) + (aim.shadow() ? 1 : 0);
+            numeric = Math.max(numeric, aimWidth);
+        }
         return Math.max(numeric, Math.max(line(settings, Double.NaN, false).width(mc),
                 settings.showNoTarget ? line(settings, Double.NaN, true).width(mc) : 0));
     }

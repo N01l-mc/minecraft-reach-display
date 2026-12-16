@@ -142,10 +142,18 @@
   "button.pvp-overlay.show_miss_analysis": "Show Miss Analysis",
   "screen.pvp-overlay.miss_analysis_config.title": "Miss Analysis Config",
   "screen.pvp-overlay.distance_config.miss_analysis": "Distance Miss Text Settings",
-  "tooltip.pvp-overlay.miss_analysis": "After a swing, estimates the extra distance to the first visible hitbox along the previous vanilla view ray. Uses the current client attack range, not a server hit confirmation. No targets behind blocks, no aim changes. Sideways misses will be added later.",
+  "tooltip.pvp-overlay.miss_analysis": "After a swing, estimates the missing reach along the view ray or the sideways gap to a visible, reachable hitbox. Client-side estimate only, not a server hit confirmation. No aim changes or targets behind blocks.",
   "button.pvp-overlay.miss_analysis.players_only": "Players Only",
   "button.pvp-overlay.miss_analysis.generic": "Show Miss Without Distance",
   "slider.pvp-overlay.miss_analysis.extra_blocks": "Extra Search Range (blocks): %s",
   "label.pvp-overlay.miss_analysis.extra_blocks": "Extra Search Range",
-  "button.pvp-overlay.hit_analysis.cooldown_decimals": "Charge Decimal Places"
+  "button.pvp-overlay.hit_analysis.cooldown_decimals": "Charge Decimal Places",
+  "overlay.pvp-overlay.aim_miss": "Aim Miss",
+  "overlay.pvp-overlay.distance.aim_miss.short": "A",
+  "overlay.pvp-overlay.distance.aim_miss.upper": "AIM MISS",
+  "overlay.pvp-overlay.distance.aim_miss.lower": "aim miss",
+  "button.pvp-overlay.miss_analysis.aim": "Aim Miss Analysis",
+  "slider.pvp-overlay.miss_analysis.aim_tolerance": "Aim Tolerance: %s blocks",
+  "label.pvp-overlay.miss_analysis.aim_tolerance": "Aim Tolerance",
+  "screen.pvp-overlay.distance_config.aim_miss": "Aim Miss Text Settings"
 }

@@ -115,10 +115,15 @@ public abstract class OverlaySettingsScreen extends Screen {
 
     protected final void sliderRow(String textKey, int min, int max, int current, IntConsumer change,
                                    int defaultValue, Component resetLabel) {
+        sliderRow(v -> Component.translatable(textKey, v), min, max, current, change, defaultValue, resetLabel);
+    }
+
+    protected final void sliderRow(IntFunction<Component> label, int min, int max, int current, IntConsumer change,
+                                   int defaultValue, Component resetLabel) {
         row((x, y, w) -> {
             int rw = resetWidth(w);
             addRenderableWidget(new IntegerSlider(x, y, Math.max(1, w-rw-4), min, max, current,
-                    v -> Component.translatable(textKey, v), change));
+                    label, change));
             resetButton(x+w-rw, y, rw, resetLabel, () -> change.accept(defaultValue));
         });
     }
