@@ -27,7 +27,7 @@ public final class HitAnalysisDisplay {
         int pc=PvPOverlayConfig.parseRgb(s.prefixColor,0xFFFFFFFF);
         int color=kind==null?0xFFFFFFFF:PvPOverlayConfig.parseRgb(s.style(kind).color,0xFFFFFFFF);
         String prefix=prefix(s);
-        boolean hasCharge=kind!=null&&s.showCooldown&&Double.isFinite(cooldown)&&cooldown>=0;
+        boolean hasCharge=kind!=null&&kind.supportsCooldown()&&s.showCooldown&&Double.isFinite(cooldown)&&cooldown>=0;
         String label=kind==null?s.appearance.idleText():s.showKind?label(s,kind):"";
         if(!hasCharge&&label.isEmpty())label=s.appearance.idleText();
         var parts=new ArrayList<DistanceDisplay.Line>();

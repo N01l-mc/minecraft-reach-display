@@ -320,6 +320,15 @@ public class TestModClient implements ClientModInitializer {
         setHitDistance(distance);
     }
 
+    /** Local special-weapon ray or damage-event distance estimate. */
+    public static void recordSpecialHitDistance(Player player, double distance) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!minecraft.isSameThread() || minecraft.level == null || minecraft.player != player
+                || !CONFIG.overlayEnabled || !CONFIG.showHit || !Double.isFinite(distance) || distance < 0) return;
+        synchronizeCombatSession(minecraft);
+        setHitDistance(distance);
+    }
+
     public static void recordIncomingHit(Player hurtEntity, DamageSource damageSource) {
         Minecraft minecraft = Minecraft.getInstance();
 

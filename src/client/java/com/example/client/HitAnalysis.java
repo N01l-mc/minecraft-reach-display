@@ -11,13 +11,22 @@ public final class HitAnalysis {
         STRONG("strong", "#FFFFFF"),
         WEAK("weak", "#FF5555"),
         MISS("miss", "#AAAAAA"),
-        UNKNOWN("unknown", "#AAAAAA");
+        UNKNOWN("unknown", "#AAAAAA"),
+        SPEAR_JAB("spear_jab", "#55FFFF"),
+        SPEAR_JAB_MISS("spear_jab_miss", "#FF5555"),
+        SPEAR_CHARGE("spear_charge", "#FFAA00"),
+        SPEAR_CHARGE_HIT("spear_charge_hit", "#55FF55");
 
         public final String id;
         public final String defaultColor;
         Kind(String id, String defaultColor) {
             this.id = id;
             this.defaultColor = defaultColor;
+        }
+
+        /** Kinetic charge uses speed and elapsed use time, not melee cooldown. */
+        public boolean supportsCooldown() {
+            return this != SPEAR_CHARGE && this != SPEAR_CHARGE_HIT;
         }
     }
 

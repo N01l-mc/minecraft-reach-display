@@ -11,7 +11,9 @@
     "PlayerHitAnalysisMixin",
     "LocalPlayerHitAnalysisMixin",
     "MinecraftMissAnalysisMixin",
-    "LocalPlayerMissAnalysisMixin"
+    "LocalPlayerMissAnalysisMixin",
+    "MultiPlayerGameModeSpearMixin",
+    "LivingEntitySpearMixin"
   ],
   "injectors": {
     "defaultRequire": 1

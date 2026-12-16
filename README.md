@@ -44,11 +44,15 @@ Classifies attacks using the attack decisions already calculated by the vanilla 
 - Strong Hit
 - Weak Hit
 - Miss
-- Unclassified (when the available information is insufficient to identify an ordinary attack)
+- Unclassified (when the available information is insufficient to identify an attack)
+- Spear Jab (vanilla piercing attack with a visible candidate on the local spear ray)
+- Spear Jab Miss (local; no visible candidate on that ray)
+- Spear Charge (successful start of kinetic weapon use)
+- Spear Charge Contact (vanilla kinetic hit feedback for the local player)
 
 Optionally display the attack charge percentage with 0–4 decimal places. The charge percentage represents attack cooldown progress, not the percentage of damage dealt.
 
-Attack labels, prefixes, charge colours, units, separators, shadows and display duration can be customised; charge-only display is supported. Special weapon attacks are not classified as ordinary melee attacks when their behaviour cannot be determined reliably.
+Attack labels, prefixes, charge colours, units, separators, shadows and display duration can be customised; charge-only display is supported. The spear uses its own attack path. Jab cooldown is sampled from the local player before the attack consumes it; kinetic charges do not display a melee cooldown percentage. The vanilla piercing query respects the item's range and collider visibility. A local jab result does not prove that damage was dealt. Charge contact is existing vanilla feedback, which can include non-damage effects such as knockback; it does not identify a target or count individual hits. The Hit distance module uses the nearest visible candidate on the vanilla jab ray. During an active charge, a received spear damage event from the local player identifies the victim for a current-distance estimate. If the victim is no longer on the current ray, the closest visible point of its hitbox is used. Because the damage event arrives later, this is not the exact historical contact distance. Feedback that arrives after releasing the charge may not yield a distance.
 
 ### Miss Analysis
 
@@ -64,7 +68,7 @@ Analyses a genuine attack attempt against eligible, visible hitboxes near your v
 
 The combined **display** shows the two Aim Miss measurements; it does not classify an attack that is both out of range and off target as a separate type.
 
-The analysis uses the current client attack range, the original entity bounding boxes and conservative visibility checks. It can also evaluate a swing at a block next to an eligible hitbox. Ordinary block mining without a qualified target is ignored.
+The analysis uses the current client attack range, the original entity bounding boxes and conservative visibility checks. It can also evaluate a swing at a block next to an eligible hitbox. Ordinary block mining without a qualified target is ignored. Spear jabs support Distance Miss, Aim Miss and optional generic misses using the spear-specific effective range and hitbox margin. Distance Miss uses a separate, extended local ray query without installing the extended range on the weapon. Charge attacks do not have a discrete miss and do not produce miss results.
 
 Settings include:
 
@@ -187,7 +191,7 @@ To launch the development client:
 ./gradlew runClient
 ```
 
-Client-specific Java code resides in `../../../../../../../Downloads/PvP-Overlay-1.2.9/src/client/java`. Translations are in `src/main/resources/assets/pvp-overlay/lang/`.
+Client-specific Java code resides in `../../../../../../../Downloads/PvP-Overlay-1.2.9-Spear-Reach/src/client/java`. Translations are in `src/main/resources/assets/pvp-overlay/lang/`.
 
 ## License
 

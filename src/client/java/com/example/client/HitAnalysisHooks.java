@@ -35,6 +35,11 @@ public final class HitAnalysisHooks {
         specialWeapon = item.has(DataComponents.PIERCING_WEAPON) || item.has(DataComponents.KINETIC_WEAPON);
     }
 
+    /** The special vanilla attack is handled independently; do not overwrite it at click return. */
+    public static void markSpecialAttackHandled() {
+        if (clickActive) clickAttack = true;
+    }
+
     public static void swing(Player player, InteractionHand hand) {
         if (clickActive && hand == InteractionHand.MAIN_HAND && local(player)) clickSwing = true;
     }

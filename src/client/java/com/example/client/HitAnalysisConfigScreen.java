@@ -20,7 +20,7 @@ public final class HitAnalysisConfigScreen extends OverlaySettingsScreen {
                 java.util.stream.Stream.concat(java.util.Arrays.stream(HitAnalysis.Kind.values()).map(k->k.id),java.util.stream.Stream.of("idle")).toArray(String[]::new),
                 v->"idle".equals(v)?tr("option.pvp-overlay.preview.idle"):tr("overlay.pvp-overlay.hit_analysis."+v),
                 v->{previewKind=null;for(var k:HitAnalysis.Kind.values())if(k.id.equals(v))previewKind=k;},()->{});
-        sliderRow(v->Component.translatable("slider.pvp-overlay.preview_charge",String.format(java.util.Locale.ROOT,"%.2f",v/100.0)),0,10000,previewCharge,v->previewCharge=v,10000,Component.translatable("label.pvp-overlay.preview_charge"));
+        if(previewKind!=null&&previewKind.supportsCooldown())sliderRow(v->Component.translatable("slider.pvp-overlay.preview_charge",String.format(java.util.Locale.ROOT,"%.2f",v/100.0)),0,10000,previewCharge,v->previewCharge=v,10000,Component.translatable("label.pvp-overlay.preview_charge"));
         actionRow(()->toggleText("button.pvp-overlay.show_kind",s.showKind),()->{s.showKind=!s.showKind;changed();});
         if(s.showKind)actionRow(()->toggleText("button.pvp-overlay.hit_analysis.cooldown",s.showCooldown),()->{s.showCooldown=!s.showCooldown;changed();});
         choice("button.pvp-overlay.distance.prefix",s.prefixMode,DistanceDisplaySettings.PREFIX_OPTIONS,
