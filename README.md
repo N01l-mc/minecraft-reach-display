@@ -2,7 +2,7 @@
 
 A lightweight, client-side Minecraft Fabric mod for analysing PvP and customising the way combat feedback is displayed. Designed for players who want to understand their attacks, positioning and jump reset timing without changing vanilla combat mechanics.
 
-**Minecraft 1.21.11 · Fabric · Java 21 · Version 1.2.7**
+**Minecraft 1.21.11 · Fabric · Java 21 · Version 1.2.8**
 
 ## Features
 
