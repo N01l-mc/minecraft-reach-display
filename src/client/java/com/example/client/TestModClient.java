@@ -52,8 +52,8 @@ public class TestModClient implements ClientModInitializer {
     private static long missWidthTick = -1;
     private static int missWidth;
 
-    private static String jumpResetText = "-";
-    private static int jumpResetColor = 0xFFFFFFFF;
+    private static Long jumpResetOffset;
+    private static long hitDistanceTick=-1,takenDistanceTick=-1;
 
     private static boolean previousJumpDown = false;
     private static int previousHurtTime = 0;
@@ -75,7 +75,12 @@ public class TestModClient implements ClientModInitializer {
     private static long pendingSaveTick = -1L;
     private static Object previousScreen;
     private static long widthCacheTick = -1L;
-    private static String widthCacheKey;
+    private static long appearanceRevision=0, cachedAppearanceRevision=-1;
+    private static long moduleCacheTick=-1;
+    private static long distanceWidthTick=-1;
+    private static net.minecraft.client.gui.Font distanceWidthFont;
+    private static final java.util.Map<String,Integer> distanceWidths=new java.util.HashMap<>();
+    private static final java.util.Map<String,MissAnalysisDisplay.RenderLine> moduleCache=new java.util.HashMap<>();
     private static net.minecraft.client.gui.Font widthCacheFont;
     private static int widthCacheValue;
 
@@ -99,6 +104,7 @@ public class TestModClient implements ClientModInitializer {
             updateJumpReset(client);
             expireHitAnalysis();
             expireMissAnalysis();
+            expireDistances();
             if (pendingSaveTick >= 0 && (clientTickCounter >= pendingSaveTick ||
                     previousScreen != client.screen)) {
                 flushPendingConfigSave();
@@ -164,6 +170,7 @@ public class TestModClient implements ClientModInitializer {
         MissAnalysisHooks.clear();
         hitDistance = Double.NaN;
         takenDistance = Double.NaN;
+        hitDistanceTick=takenDistanceTick=-1;
     }
 
     private static void clearJumpResetState() {
@@ -171,8 +178,7 @@ public class TestModClient implements ClientModInitializer {
         recentJumpTicks.clear();
         recentHurt9Ticks.clear();
         lastJumpResetUpdateTick = -1L;
-        jumpResetText = "-";
-        jumpResetColor = 0xFFFFFFFF;
+        jumpResetOffset=null;moduleCache.clear();
     }
 
     private static void updateJumpReset(Minecraft minecraft) {
@@ -212,8 +218,7 @@ public class TestModClient implements ClientModInitializer {
         if (lastJumpResetUpdateTick >= 0 &&
                 clientTickCounter - lastJumpResetUpdateTick >= CONFIG.jumpResetDisplayTicks) {
             lastJumpResetUpdateTick = -1L;
-            jumpResetText = "-";
-            jumpResetColor = 0xFFFFFFFF;
+            jumpResetOffset=null;moduleCache.clear();
         }
     }
 
@@ -264,59 +269,7 @@ public class TestModClient implements ClientModInitializer {
     private static void setJumpResetResult(long diffTicks) {
         lastJumpResetUpdateTick = clientTickCounter;
 
-        jumpResetText = getJumpResetDisplayText(diffTicks);
-
-        if (diffTicks == 0) {
-            jumpResetColor = parseColorHex(CONFIG.jumpResetPerfectColor, 0xFF55FF55);
-        } else if (diffTicks < 0) {
-            jumpResetColor = parseColorHex(CONFIG.jumpResetEarlyColor, 0xFFFFFF55);
-        } else {
-            jumpResetColor = parseColorHex(CONFIG.jumpResetLateColor, 0xFFFF5555);
-        }
-    }
-
-    private static String getJumpResetDisplayText(long diffTicks) {
-        if (diffTicks == 0) {
-            return Component.translatable("overlay.pvp-overlay.jump_reset.perfect").getString();
-        }
-
-        String offset = formatJumpResetOffset(diffTicks);
-
-        if (!CONFIG.jumpResetShowTimingLabels) {
-            return offset;
-        }
-
-        if (diffTicks < 0) {
-            return Component.translatable("overlay.pvp-overlay.jump_reset.early").getString()
-                    + " "
-                    + offset;
-        }
-
-        return Component.translatable("overlay.pvp-overlay.jump_reset.late").getString()
-                + " "
-                + offset;
-    }
-
-    private static String formatJumpResetOffset(long ticks) {
-        String sign = ticks > 0 ? "+" : "-";
-        long absTicks = Math.abs(ticks);
-        String unit = getJumpResetUnitSuffix(absTicks);
-
-        if (unit.isEmpty()) {
-            return sign + absTicks;
-        }
-
-        return sign + absTicks + " " + unit;
-    }
-
-    private static String getJumpResetUnitSuffix(long absTicks) {
-        return switch (CONFIG.jumpResetUnitMode) {
-            case 1 -> absTicks == 1 ? "tick" : "ticks";
-            case 2 -> absTicks == 1 ? "Tick" : "Ticks";
-            case 3 -> "";
-            case 4 -> "t";
-            default -> "T";
-        };
+        jumpResetOffset=diffTicks;moduleCache.clear();
     }
 
     private static void pruneOldJumpResetTicks() {
@@ -432,6 +385,7 @@ public class TestModClient implements ClientModInitializer {
         if (!client.isSameThread() || client.player == null || client.level == null
                 || !isHitAnalysisActive() || kind == null) return;
         synchronizeCombatSession(client);
+        moduleCache.clear();
         lastHitAnalysis = kind;
         lastHitCooldown = Float.isFinite(cooldownScale)
                 ? Math.max(0.0, Math.min(100.0, (double) cooldownScale * 100.0)) : -1;
@@ -440,6 +394,7 @@ public class TestModClient implements ClientModInitializer {
     }
 
     private static void clearHitAnalysisState() {
+        moduleCache.clear();
         lastHitAnalysis = null;
         lastHitCooldown = -1;
         lastHitAnalysisTick = -1;
@@ -517,6 +472,7 @@ public class TestModClient implements ClientModInitializer {
         if (!client.isSameThread() || client.player == null || client.level == null
                 || !isMissAnalysisActive()) return;
         synchronizeCombatSession(client);
+        moduleCache.clear();
         lastMissGap = gap;
         lastGenericMiss = genericMiss;
         lastAimMiss = aim;
@@ -526,6 +482,7 @@ public class TestModClient implements ClientModInitializer {
     }
 
     public static void clearMissResult() {
+        moduleCache.clear();
         lastMissGap = Double.NaN;
         lastGenericMiss = false;
         lastAimMiss = false;
@@ -556,6 +513,55 @@ public class TestModClient implements ClientModInitializer {
             missWidthTick = clientTickCounter;
         }
         return Math.max(missWidth, getMissAnalysisLine().width(minecraft));
+    }
+
+    public static PvPOverlayConfig getConfig(){return CONFIG;}
+    public static JumpResetSettings getJumpResetSettings(){return CONFIG.jumpText;}
+    public static void jumpTextChanged(){
+        CONFIG.jumpText.repair();invalidateTextCaches();scheduleConfigSave();
+    }
+    public static void missTextChanged(){
+        CONFIG.missAnalysis.repair();invalidateTextCaches();scheduleConfigSave();
+    }
+    public static void resetJumpText(){
+        CONFIG.jumpText=new JumpResetSettings();
+        CONFIG.jumpResetUnitMode=PvPOverlayConfig.DEFAULT_JUMP_RESET_UNIT_MODE;
+        CONFIG.jumpResetShowTimingLabels=PvPOverlayConfig.DEFAULT_JUMP_RESET_SHOW_TIMING_LABELS;
+        CONFIG.jumpResetPerfectColor=PvPOverlayConfig.DEFAULT_JUMP_RESET_PERFECT_COLOR;
+        CONFIG.jumpResetEarlyColor=PvPOverlayConfig.DEFAULT_JUMP_RESET_EARLY_COLOR;
+        CONFIG.jumpResetLateColor=PvPOverlayConfig.DEFAULT_JUMP_RESET_LATE_COLOR;
+        jumpTextChanged();saveConfig();
+    }
+    public static void resetJumpSettings(){
+        resetJumpText();
+        CONFIG.jumpResetPairWindowTicks=PvPOverlayConfig.DEFAULT_JUMP_RESET_PAIR_WINDOW_TICKS;
+        CONFIG.jumpResetDisplayTicks=PvPOverlayConfig.DEFAULT_JUMP_RESET_DISPLAY_TICKS;
+        CONFIG.jumpResetRequireSprint=PvPOverlayConfig.DEFAULT_JUMP_RESET_REQUIRE_SPRINT;
+        clearJumpResetState();saveConfig();
+    }
+    public static TextAppearance getAppearance(String id){
+        return switch(id){
+            case PvPOverlayConfig.MODULE_HIT -> CONFIG.hitDisplay.appearance;
+            case PvPOverlayConfig.MODULE_TAKEN -> CONFIG.takenDisplay.appearance;
+            case PvPOverlayConfig.MODULE_JUMP_RESET -> CONFIG.jumpText.appearance;
+            case PvPOverlayConfig.MODULE_HIT_ANALYSIS -> CONFIG.hitAnalysis.appearance;
+            case PvPOverlayConfig.MODULE_MISS_ANALYSIS,MissAnalysisSettings.AIM_DISPLAY_ID -> CONFIG.missAnalysis.appearance;
+            default -> throw new IllegalArgumentException(id);
+        };
+    }
+    private static void invalidateTextCaches(){
+        appearanceRevision++;moduleCache.clear();distanceWidths.clear();widthCacheFont=null;hitAnalysisWidthFont=null;missWidthFont=null;
+        hitAnalysisLineCache=null;missLineCache=null;
+    }
+    public static void resetHitText(){
+        int duration=CONFIG.hitAnalysis.displayTicks;CONFIG.hitAnalysis=new HitAnalysisSettings();
+        CONFIG.hitAnalysis.displayTicks=duration;hitAnalysisSettingsChanged();saveConfig();
+    }
+    public static void resetMissText(){
+        MissAnalysisSettings m=CONFIG.missAnalysis;
+        m.display=MissAnalysisSettings.defaultDisplay();m.resetAimText();m.appearance=new TextAppearance();
+        m.genericLabel="";m.genericOwnColor=false;m.genericColor="#FF5555";m.distanceShowSign=true;
+        missTextChanged();saveConfig();
     }
 
     public static boolean isOverlayEnabled() {
@@ -596,6 +602,7 @@ public class TestModClient implements ClientModInitializer {
             case 2 -> Component.literal("Ticks");
             case 3 -> Component.translatable("state.pvp-overlay.none");
             case 4 -> Component.literal("t");
+            case 5 -> Component.literal(CONFIG.jumpText.customUnit);
             default -> Component.literal("T");
         };
     }
@@ -647,7 +654,7 @@ public class TestModClient implements ClientModInitializer {
 
     public static void toggleJumpResetShowTimingLabels() {
         CONFIG.jumpResetShowTimingLabels = !CONFIG.jumpResetShowTimingLabels;
-        saveConfig();
+        jumpTextChanged();
     }
 
     public static void setJumpResetPairWindowTicks(int ticks) {
@@ -682,7 +689,8 @@ public class TestModClient implements ClientModInitializer {
             case 0 -> 4;
             case 4 -> 2;
             case 2 -> 1;
-            case 1 -> 3;
+            case 1 -> 5;
+            case 5 -> 3;
             default -> 0;
         };
 
@@ -786,12 +794,14 @@ public class TestModClient implements ClientModInitializer {
 
     public static void saveConfig() {
         CONFIG.clampAndRepair();
+        invalidateTextCaches();
         CONFIG.ensureEnabledModulesHaveGroups();
         CONFIG.save();
         pendingSaveTick = -1L;
     }
 
     private static void scheduleConfigSave() {
+        invalidateTextCaches();
         pendingSaveTick = clientTickCounter + 5;
     }
 
@@ -947,45 +957,18 @@ public class TestModClient implements ClientModInitializer {
             boolean hovered,
             String hoveredModule
     ) {
-        OverlayGroupBounds bounds = getGroupBounds(minecraft, group);
+        drawGroup(graphics,minecraft,group,editorMode,hovered,hoveredModule,editorMode);
+    }
 
-        if (bounds.visibleModules.isEmpty()) {
-            return;
-        }
-
-        if (group.showBox) {
-            int bgColor = PvPOverlayConfig.colorWithOpacity(
-                    group.backgroundColor,
-                    group.backgroundOpacityPercent,
-                    0xFF000000
-            );
-
-            graphics.fill(
-                    bounds.x,
-                    bounds.y,
-                    bounds.x + bounds.width,
-                    bounds.y + bounds.height,
-                    bgColor
-            );
-        }
-
-        if (group.showBorder || editorMode) {
-            int borderColor;
-
-            if (editorMode && hovered) {
-                borderColor = 0xFF55AAFF;
-            } else if (editorMode) {
-                borderColor = 0x66FFFFFF;
-            } else {
-                borderColor = PvPOverlayConfig.colorWithOpacity(
-                        group.borderColor,
-                        group.borderOpacityPercent,
-                        0xFFFFFFFF
-                );
-            }
-
-            graphics.renderOutline(bounds.x, bounds.y, bounds.width, bounds.height, borderColor);
-        }
+    private static void drawGroup(GuiGraphics graphics,Minecraft minecraft,PvPOverlayConfig.OverlayGroupConfig group,
+                                  boolean editorMode,boolean hovered,String hoveredModule,boolean editorOutline){
+        OverlayGroupBounds bounds=getGroupBounds(minecraft,group,editorMode);
+        if(bounds.visibleModules.isEmpty())return;
+        int bg=group.showBox?PvPOverlayConfig.colorWithOpacity(group.backgroundColor,group.backgroundOpacityPercent,0xFF000000):0;
+        int border=group.showBorder?PvPOverlayConfig.colorWithOpacity(group.borderColor,group.borderOpacityPercent,0xFFFFFFFF):0;
+        RoundedGroupBox.draw(graphics,bounds.x,bounds.y,bounds.width,bounds.height,
+                (int)Math.round(group.borderRadius*bounds.scale),bg,border);
+        if(editorOutline)graphics.renderOutline(bounds.x-1,bounds.y-1,bounds.width+2,bounds.height+2,hovered?0xFF55AAFF:0x66FFFFFF);
 
         double scale = bounds.scale();
 
@@ -1002,6 +985,32 @@ public class TestModClient implements ClientModInitializer {
 
             drawModuleTextScaled(graphics, minecraft, row.moduleId, row.x, row.y, scale, editorMode);
         }
+    }
+
+    public static void drawGroupSettingsPreview(GuiGraphics graphics,Minecraft mc,PvPOverlayConfig.OverlayGroupConfig group,int cx,int y,int maxWidth,int maxHeight){
+        var b=getGroupBounds(mc,group,true);
+        if(b.width<=0||b.height<=0)return;
+        float scale=Math.min(1f,Math.min(maxWidth/(float)b.width,maxHeight/(float)b.height));
+        if(scale<=0)return;
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(cx-b.width*scale/2f,y);
+        graphics.pose().scale(scale,scale);
+        graphics.pose().translate(-b.x,-b.y);
+        drawGroup(graphics,mc,group,true,false,null,false);
+        graphics.pose().popMatrix();
+    }
+    public static void groupAppearanceChanged(String id){
+        var group=CONFIG.findGroup(id);if(group!=null){group.repair();scheduleConfigSave();}
+    }
+    public static void resetGroupAppearance(String id){
+        var group=CONFIG.findGroup(id);
+        if(group==null)return;
+        var defaults=new PvPOverlayConfig.OverlayGroupConfig();
+        group.showBox=defaults.showBox;group.showBorder=defaults.showBorder;
+        group.backgroundColor=defaults.backgroundColor;group.backgroundOpacityPercent=defaults.backgroundOpacityPercent;
+        group.borderColor=defaults.borderColor;group.borderOpacityPercent=defaults.borderOpacityPercent;group.borderRadius=0;
+        group.paddingX=defaults.paddingX;group.paddingY=defaults.paddingY;group.lineGap=defaults.lineGap;
+        group.scalePercent=100;group.alignment="left";group.hideWhenPlayerListOpen=false;groupAppearanceChanged(id);
     }
 
     private static double getGroupScale(PvPOverlayConfig.OverlayGroupConfig group) {
@@ -1032,37 +1041,54 @@ public class TestModClient implements ClientModInitializer {
     }
 
     private static void drawModuleText(GuiGraphics graphics, Minecraft minecraft, String moduleId, int x, int y, boolean editorMode) {
-        switch (moduleId) {
-            case PvPOverlayConfig.MODULE_HIT, PvPOverlayConfig.MODULE_TAKEN ->
-                    getDistanceLine(moduleId).draw(graphics, minecraft, x, y);
-            case PvPOverlayConfig.MODULE_MISS_ANALYSIS -> {
-                MissAnalysisDisplay.RenderLine line = editorMode && lastMissTick < 0
-                        ? (CONFIG.missAnalysis.aimEnabled
-                            ? MissAnalysisDisplay.renderAim(CONFIG.missAnalysis, 0.083, 2.37)
-                            : MissAnalysisDisplay.renderDistance(CONFIG.missAnalysis, 0.142, false))
-                        : getMissAnalysisLine();
-                line.draw(graphics, minecraft, x, y);
-            }
-            case PvPOverlayConfig.MODULE_HIT_ANALYSIS -> {
-                HitAnalysisDisplay.Line line = editorMode && lastHitAnalysis == null
-                        ? HitAnalysisDisplay.line(CONFIG.hitAnalysis, HitAnalysis.Kind.SPRINT, 100)
-                        : getHitAnalysisLine();
-                line.draw(graphics, minecraft, x, y);
-            }
-            case PvPOverlayConfig.MODULE_JUMP_RESET -> drawSimpleLine(
-                    graphics,
-                    minecraft,
-                    x,
-                    y,
-                    Component.translatable("overlay.pvp-overlay.jump_reset").getString() + ": ",
-                    jumpResetText,
-                    jumpResetColor
-            );
-        }
+        moduleLine(moduleId,editorMode).draw(graphics,minecraft,x,y,getAppearance(moduleId).opacityPercent);
+    }
+
+    private static MissAnalysisDisplay.RenderLine wrap(DistanceDisplay.Line line){
+        return new MissAnalysisDisplay.RenderLine(java.util.List.of(line));
+    }
+    private static boolean isIdle(String id){
+        return switch(id){
+            case PvPOverlayConfig.MODULE_HIT -> !Double.isFinite(hitDistance);
+            case PvPOverlayConfig.MODULE_TAKEN -> !Double.isFinite(takenDistance);
+            case PvPOverlayConfig.MODULE_JUMP_RESET -> jumpResetOffset==null;
+            case PvPOverlayConfig.MODULE_HIT_ANALYSIS -> lastHitAnalysis==null || (!CONFIG.hitAnalysis.showKind && (!Double.isFinite(lastHitCooldown)||lastHitCooldown<0));
+            case PvPOverlayConfig.MODULE_MISS_ANALYSIS -> lastMissTick<0;
+            default -> true;
+        };
+    }
+    private static MissAnalysisDisplay.RenderLine moduleLine(String id,boolean preview){
+        if(moduleCacheTick!=clientTickCounter){moduleCache.clear();moduleCacheTick=clientTickCounter;}
+        String key=preview?id+"#preview":id;
+        var cached=moduleCache.get(key);
+        if(cached==null){cached=buildModuleLine(id,preview);moduleCache.put(key,cached);}
+        return cached;
+    }
+    private static MissAnalysisDisplay.RenderLine buildModuleLine(String id,boolean preview){
+        return switch(id){
+            case PvPOverlayConfig.MODULE_HIT,PvPOverlayConfig.MODULE_TAKEN -> wrap(distanceLine(id,preview&&isIdle(id)?2.9876:
+                    id.equals(PvPOverlayConfig.MODULE_HIT)?hitDistance:takenDistance));
+            case PvPOverlayConfig.MODULE_JUMP_RESET -> wrap(JumpResetDisplay.line(CONFIG,preview&&jumpResetOffset==null?Long.valueOf(0):jumpResetOffset));
+            case PvPOverlayConfig.MODULE_HIT_ANALYSIS -> (preview&&lastHitAnalysis==null?
+                    HitAnalysisDisplay.line(CONFIG.hitAnalysis,HitAnalysis.Kind.SPRINT,100):getHitAnalysisLine()).rendered();
+            case PvPOverlayConfig.MODULE_MISS_ANALYSIS -> preview&&lastMissTick<0?
+                    (CONFIG.missAnalysis.aimEnabled?MissAnalysisDisplay.renderAim(CONFIG.missAnalysis,.083,2.37):
+                    MissAnalysisDisplay.renderDistance(CONFIG.missAnalysis,.142,false)):getMissAnalysisLine();
+            default -> new MissAnalysisDisplay.RenderLine(java.util.List.of());
+        };
+    }
+    private static DistanceDisplay.Line distanceLine(String id,double value){
+        var line=DistanceDisplay.line(id,getDistanceDisplaySettings(id),value);
+        if(Double.isFinite(value))return line;
+        return new DistanceDisplay.Line(line.prefix(),getAppearance(id).idleText(),"","",line.prefixColor(),line.valueColor(),line.lastColor(),line.suffixColor(),line.shadow());
     }
 
     public static OverlayGroupBounds getGroupBounds(Minecraft minecraft, PvPOverlayConfig.OverlayGroupConfig group) {
+        return getGroupBounds(minecraft,group,minecraft.screen instanceof PvPOverlayPositionScreen || minecraft.screen instanceof OverlayGroupSettingsScreen);
+    }
+    private static OverlayGroupBounds getGroupBounds(Minecraft minecraft,PvPOverlayConfig.OverlayGroupConfig group,boolean editorMode){
         ArrayList<String> visibleModules = getVisibleModules(group);
+        if(!editorMode)visibleModules.removeIf(id->isIdle(id)&&getAppearance(id).hideIdle());
         if (visibleModules.isEmpty()) {
             return new OverlayGroupBounds(group.id, group.x, group.y, 0, 0,
                     getGroupScale(group), visibleModules, new ArrayList<>());
@@ -1072,6 +1098,7 @@ public class TestModClient implements ClientModInitializer {
         for (String module : visibleModules) {
             if (((PvPOverlayConfig.MODULE_HIT.equals(module) || PvPOverlayConfig.MODULE_TAKEN.equals(module))
                     && getDistanceDisplaySettings(module).shadow)
+                    || (PvPOverlayConfig.MODULE_JUMP_RESET.equals(module) && CONFIG.jumpText.shadow)
                     || (PvPOverlayConfig.MODULE_HIT_ANALYSIS.equals(module) && CONFIG.hitAnalysis.shadow)
                     || (PvPOverlayConfig.MODULE_MISS_ANALYSIS.equals(module) && (CONFIG.missAnalysis.display.shadow
                     || (CONFIG.missAnalysis.aimEnabled && CONFIG.missAnalysis.aimDisplay.shadow)))) {
@@ -1082,13 +1109,15 @@ public class TestModClient implements ClientModInitializer {
         int maxWidth = 0;
         int[] widths = new int[visibleModules.size()];
         for (int i = 0; i < visibleModules.size(); i++) {
-            widths[i] = getModuleTextWidth(minecraft, visibleModules.get(i));
+            widths[i] = getModuleTextWidth(minecraft, visibleModules.get(i),editorMode);
             maxWidth = Math.max(maxWidth, widths[i]);
         }
 
-        int unscaledWidth = maxWidth + group.paddingX * 2;
+        int cornerPadding=(group.showBox||group.showBorder)?group.borderRadius:0;
+        int padX=Math.max(group.paddingX,cornerPadding),padY=Math.max(group.paddingY,cornerPadding);
+        int unscaledWidth = maxWidth + padX * 2;
         int unscaledHeight = visibleModules.size() * fontHeight
-                + (visibleModules.size() - 1) * group.lineGap + group.paddingY * 2;
+                + (visibleModules.size() - 1) * group.lineGap + padY * 2;
         int screenWidth = Math.max(1, minecraft.getWindow().getGuiScaledWidth());
         int screenHeight = Math.max(1, minecraft.getWindow().getGuiScaledHeight());
 
@@ -1103,11 +1132,17 @@ public class TestModClient implements ClientModInitializer {
         int y = clampInt(group.y, 0, screenHeight - height);
 
         ArrayList<OverlayModuleRow> rows = new ArrayList<>();
-        int unscaledY = group.paddingY;
+        int unscaledY = padY;
         for (int i = 0; i < visibleModules.size(); i++) {
-            int rowX = x + (int) Math.floor(group.paddingX * scale);
+            int alignOffset=switch(group.alignment){
+                case "center" -> (maxWidth-moduleLine(visibleModules.get(i),editorMode).width(minecraft))/2;
+                case "right" -> maxWidth-moduleLine(visibleModules.get(i),editorMode).width(minecraft);
+                default -> 0;
+            };
+            // Row geometry follows the actual text for hit-testing and selection.
+            int rowX = x + (int) Math.floor((padX+Math.max(0,alignOffset)) * scale);
             int rowY = y + (int) Math.floor(unscaledY * scale);
-            int rowWidth = Math.min(scaled(widths[i], scale), x + width - rowX);
+            int rowWidth = Math.min(scaled("left".equals(group.alignment)?widths[i]:moduleLine(visibleModules.get(i),editorMode).width(minecraft), scale), x + width - rowX);
             int rowHeight = Math.min(scaled(fontHeight, scale), y + height - rowY);
             rows.add(new OverlayModuleRow(visibleModules.get(i), rowX, rowY,
                     rowWidth, rowHeight));
@@ -1159,43 +1194,35 @@ public class TestModClient implements ClientModInitializer {
         };
     }
 
-    private static int getModuleTextWidth(Minecraft minecraft, String moduleId) {
-        return switch (moduleId) {
-            case PvPOverlayConfig.MODULE_HIT, PvPOverlayConfig.MODULE_TAKEN -> getDistanceLine(moduleId).width(minecraft);
-            case PvPOverlayConfig.MODULE_HIT_ANALYSIS -> getHitAnalysisStableWidth(minecraft);
-            case PvPOverlayConfig.MODULE_MISS_ANALYSIS -> getMissAnalysisStableWidth(minecraft);
-            case PvPOverlayConfig.MODULE_JUMP_RESET -> Math.max(
-                    minecraft.font.width(jumpResetFullText()),
-                    getJumpResetStableTextWidth(minecraft)
-            );
+    private static int getModuleTextWidth(Minecraft mc,String id,boolean preview){
+        int actual=moduleLine(id,preview).width(mc);
+        if(!getAppearance(id).stableWidth)return actual;
+        int reserved=switch(id){
+            case PvPOverlayConfig.MODULE_HIT,PvPOverlayConfig.MODULE_TAKEN -> {
+                if(distanceWidthFont!=mc.font||clientTickCounter-distanceWidthTick>=20){
+                    distanceWidths.clear();distanceWidthTick=clientTickCounter;distanceWidthFont=mc.font;
+                }
+                yield distanceWidths.computeIfAbsent(id,key->{
+                    var sample=distanceLine(key,99.0);
+                    int maxDigit=0;for(int d=0;d<10;d++)maxDigit=Math.max(maxDigit,mc.font.width(Integer.toString(d)));
+                    var st=getDistanceDisplaySettings(key);
+                    return Math.max(distanceLine(key,Double.NaN).width(mc),
+                      mc.font.width(sample.prefix())+mc.font.width(sample.suffix())+(2+st.decimals)*maxDigit+
+                      (st.decimals>0?mc.font.width("."):0)+(st.shadow?1:0));
+                });
+            }
+            case PvPOverlayConfig.MODULE_HIT_ANALYSIS -> getHitAnalysisStableWidth(mc);
+            case PvPOverlayConfig.MODULE_MISS_ANALYSIS -> getMissAnalysisStableWidth(mc);
+            case PvPOverlayConfig.MODULE_JUMP_RESET -> {
+                if(widthCacheFont!=mc.font||cachedAppearanceRevision!=appearanceRevision||clientTickCounter-widthCacheTick>=20){
+                    widthCacheValue=JumpResetDisplay.stableWidth(mc,CONFIG);widthCacheFont=mc.font;
+                    widthCacheTick=clientTickCounter;cachedAppearanceRevision=appearanceRevision;
+                }
+                yield widthCacheValue;
+            }
             default -> 0;
         };
-    }
-
-    private static int getJumpResetStableTextWidth(Minecraft minecraft) {
-        String prefix = Component.translatable("overlay.pvp-overlay.jump_reset").getString() + ": ";
-
-        String perfect = Component.translatable("overlay.pvp-overlay.jump_reset.perfect").getString();
-        String early = Component.translatable("overlay.pvp-overlay.jump_reset.early").getString();
-        String late = Component.translatable("overlay.pvp-overlay.jump_reset.late").getString();
-        String key = prefix + "|" + perfect + "|" + early + "|" + late + "|"
-                + CONFIG.jumpResetPairWindowTicks + "|" + CONFIG.jumpResetUnitMode
-                + "|" + CONFIG.jumpResetShowTimingLabels;
-        if (widthCacheFont == minecraft.font && key.equals(widthCacheKey)
-                && clientTickCounter - widthCacheTick < 20) {
-            return widthCacheValue;
-        }
-
-        int width = minecraft.font.width(prefix + perfect);
-        for (int offset = 1; offset <= CONFIG.jumpResetPairWindowTicks; offset++) {
-            width = Math.max(width, minecraft.font.width(prefix + getJumpResetDisplayText(-offset)));
-            width = Math.max(width, minecraft.font.width(prefix + getJumpResetDisplayText(offset)));
-        }
-        widthCacheTick = clientTickCounter;
-        widthCacheFont = minecraft.font;
-        widthCacheKey = key;
-        widthCacheValue = width;
-        return width;
+        return Math.max(actual,reserved);
     }
 
     public static void moveModuleToNewGroup(String moduleId, int x, int y) {
@@ -1462,6 +1489,7 @@ public class TestModClient implements ClientModInitializer {
 
     public static void distanceDisplayChanged(String moduleId) {
         getDistanceDisplaySettings(moduleId).repair();
+        expireDistances();
         if (PvPOverlayConfig.MODULE_MISS_ANALYSIS.equals(moduleId) || MissAnalysisSettings.AIM_DISPLAY_ID.equals(moduleId)) {
             CONFIG.missAnalysis.repair();
             missLineCache = null;
@@ -1472,10 +1500,11 @@ public class TestModClient implements ClientModInitializer {
 
     public static void resetDistanceDisplay(String moduleId) {
         switch (moduleId) {
-            case PvPOverlayConfig.MODULE_HIT -> CONFIG.hitDisplay = new DistanceDisplaySettings();
-            case PvPOverlayConfig.MODULE_TAKEN -> CONFIG.takenDisplay = new DistanceDisplaySettings();
+            case PvPOverlayConfig.MODULE_HIT -> {int ticks=CONFIG.hitDisplay.expireTicks;CONFIG.hitDisplay=new DistanceDisplaySettings();CONFIG.hitDisplay.expireTicks=ticks;}
+            case PvPOverlayConfig.MODULE_TAKEN -> {int ticks=CONFIG.takenDisplay.expireTicks;CONFIG.takenDisplay=new DistanceDisplaySettings();CONFIG.takenDisplay.expireTicks=ticks;}
             case PvPOverlayConfig.MODULE_MISS_ANALYSIS -> {
                 CONFIG.missAnalysis.display = MissAnalysisSettings.defaultDisplay();
+                CONFIG.missAnalysis.distanceShowSign=true;
                 missLineCache = null;
                 missWidthFont = null;
             }
@@ -1489,23 +1518,26 @@ public class TestModClient implements ClientModInitializer {
         saveConfig();
     }
 
+    public static void resetDistanceModule(String id){
+        if(PvPOverlayConfig.MODULE_HIT.equals(id))CONFIG.hitDisplay=new DistanceDisplaySettings();
+        else if(PvPOverlayConfig.MODULE_TAKEN.equals(id))CONFIG.takenDisplay=new DistanceDisplaySettings();
+        saveConfig();
+    }
+
     private static DistanceDisplay.Line getDistanceLine(String moduleId) {
         double distance = PvPOverlayConfig.MODULE_HIT.equals(moduleId) ? hitDistance : takenDistance;
         return DistanceDisplay.line(moduleId, getDistanceDisplaySettings(moduleId), distance);
     }
 
-    private static String jumpResetFullText() {
-        return Component.translatable("overlay.pvp-overlay.jump_reset").getString()
-                + ": "
-                + jumpResetText;
-    }
-
     private static void setHitDistance(double distance) {
-        hitDistance = distance;
+        hitDistance=distance;hitDistanceTick=clientTickCounter;moduleCache.clear();
     }
-
     private static void setTakenDistance(double distance) {
-        takenDistance = distance;
+        takenDistance=distance;takenDistanceTick=clientTickCounter;moduleCache.clear();
+    }
+    private static void expireDistances(){
+        if(CONFIG.hitDisplay.expireTicks>0&&hitDistanceTick>=0&&clientTickCounter-hitDistanceTick>=CONFIG.hitDisplay.expireTicks){hitDistance=Double.NaN;hitDistanceTick=-1;moduleCache.clear();}
+        if(CONFIG.takenDisplay.expireTicks>0&&takenDistanceTick>=0&&clientTickCounter-takenDistanceTick>=CONFIG.takenDisplay.expireTicks){takenDistance=Double.NaN;takenDistanceTick=-1;moduleCache.clear();}
     }
 
     private static Vec3 getClosestPointOnBox(Vec3 point, AABB box) {

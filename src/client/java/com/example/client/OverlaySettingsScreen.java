@@ -16,6 +16,8 @@ import java.util.function.IntConsumer;
 import java.util.function.IntFunction;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
 /** A single responsive settings column; only visible rows are registered as widgets. */
 public abstract class OverlaySettingsScreen extends Screen {
@@ -24,6 +26,7 @@ public abstract class OverlaySettingsScreen extends Screen {
     private final ArrayList<Row> rows = new ArrayList<>();
     private final ArrayList<Decoration> decorations = new ArrayList<>();
     private final ArrayList<Runnable> beforeRender = new ArrayList<>();
+    private String commonDropdown;
     private int shownRows;
     private int contentX;
     private int contentWidth;
@@ -67,6 +70,58 @@ public abstract class OverlaySettingsScreen extends Screen {
         next.setTooltip(Tooltip.create(Component.translatable("button.pvp-overlay.scroll_down")));
         button(Component.translatable("button.pvp-overlay.done"), contentX + navWidth + 4,
                 footerY, Math.max(1, contentWidth - 2 * navWidth - 8), this::onClose);
+    }
+
+    protected final void choice(String key, String selected, String[] choices,
+                                Function<String,String> labels, Consumer<String> setter, Runnable changed) {
+        int headerRow=rowCount();
+        row((x,y,w)->button(Component.translatable(key).append(": ").append(labels.apply(selected))
+                .append(key.equals(commonDropdown)?" ▲":" ▼"),x,y,w,()->{
+            commonDropdown=key.equals(commonDropdown)?null:key;
+            firstRow=headerRow;rebuildWidgets();
+        }));
+        if(key.equals(commonDropdown))for(String option:choices)
+            row((x,y,w)->button(Component.literal((option.equals(selected)?"✓ ":"    ")+labels.apply(option)),
+                    x+10,y,Math.max(1,w-10),()->{
+                setter.accept(option);changed.run();commonDropdown=null;firstRow=headerRow;rebuildWidgets();
+            }));
+    }
+
+    protected final void textInput(Component label,Supplier<String> getter,Consumer<String> setter,int limit,Runnable changed){
+        row((x,y,w)->{
+            EditBox box=new EditBox(font,x,y,w,20,label);
+            box.setMaxLength(limit*2);box.setHint(label);box.setTooltip(Tooltip.create(label));box.setValue(getter.get());
+            box.setResponder(raw->{
+                String cleaned=DistanceDisplaySettings.sanitize(raw,limit);
+                if(!raw.equals(cleaned)){box.setValue(cleaned);return;}
+                setter.accept(cleaned);changed.run();
+            });
+            addRenderableWidget(box);
+        });
+    }
+
+    protected final void textColor(Component title,Supplier<String> get,Consumer<String> set,String fallback,Runnable changed) {
+        colorRow(()->title.copy().withStyle(st->st.withColor(PvPOverlayConfig.parseRgb(get.get(),0xFFFFFFFF)&0xFFFFFF)),
+                get,100,()->Minecraft.getInstance().setScreen(new ColorPickerScreen(this,title,get.get(),v->{set.accept(v);changed.run();})),
+                ()->{set.accept(fallback);changed.run();});
+    }
+
+    protected final void appearanceRows(TextAppearance a,Runnable changed){
+        choice("button.pvp-overlay.idle_mode",a.idleMode,TextAppearance.IDLE_MODES,
+                v->Component.translatable("option.pvp-overlay.idle."+v).getString(),v->a.idleMode=v,changed);
+        if("custom".equals(a.idleMode))textInput(Component.translatable("button.pvp-overlay.idle_custom"),()->a.customIdle,v->a.customIdle=v,32,changed);
+        actionRow(()->toggleText("button.pvp-overlay.stable_width",a.stableWidth),()->{a.stableWidth=!a.stableWidth;changed.run();});
+        sliderRow("slider.pvp-overlay.text_opacity",0,100,a.opacityPercent,v->{a.opacityPercent=v;changed.run();},100,
+                Component.translatable("label.pvp-overlay.text_opacity"));
+    }
+
+    protected final void previewLine(GuiGraphics graphics,MissAnalysisDisplay.RenderLine line,int y,int opacity){
+        Minecraft mc=Minecraft.getInstance();
+        float scale=Math.max(.01f,Math.min(1f,(width-20f)/Math.max(1,line.width(mc))));
+        int w=(int)Math.ceil(line.width(mc)*scale),x=(width-w)/2;
+        graphics.fill(x-4,y-2,x+w+4,y+12,0xAA000000);
+        graphics.pose().pushMatrix();graphics.pose().translate(x,y);graphics.pose().scale(scale,scale);
+        line.draw(graphics,mc,0,0,opacity);graphics.pose().popMatrix();
     }
 
     protected final int rowCount() { return rows.size(); }

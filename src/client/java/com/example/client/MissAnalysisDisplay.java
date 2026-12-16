@@ -13,14 +13,14 @@ public final class MissAnalysisDisplay {
         DistanceDisplaySettings s = settings.display;
         DistanceDisplay.Line base = DistanceDisplay.line(PvPOverlayConfig.MODULE_MISS_ANALYSIS, s, gap);
         if (Double.isFinite(gap)) {
-            return new DistanceDisplay.Line(base.prefix(), "+" + base.number(), base.last(), base.suffix(),
+            return new DistanceDisplay.Line(base.prefix(), (settings.distanceShowSign?"+":"") + base.number(), base.last(), base.suffix(),
                     base.prefixColor(), base.valueColor(), base.lastColor(), base.suffixColor(), base.shadow());
         }
         String placeholder = genericMiss
-                ? Component.translatable("overlay.pvp-overlay.miss_analysis.generic").getString() : "-";
+                ? (settings.genericLabel.isBlank()?Component.translatable("overlay.pvp-overlay.miss_analysis.generic").getString():settings.genericLabel) : settings.appearance.idleText();
         // "Miss" alone conveys that there was no measured distance; no fictitious units.
         return new DistanceDisplay.Line(genericMiss ? "" : base.prefix(), placeholder, "", "",
-                base.prefixColor(), base.valueColor(), base.lastColor(), base.suffixColor(), base.shadow());
+                base.prefixColor(), genericMiss && settings.genericOwnColor ? PvPOverlayConfig.parseRgb(settings.genericColor,base.valueColor()) : base.valueColor(), base.lastColor(), base.suffixColor(), base.shadow());
     }
 
     public static DistanceDisplay.Line aimLine(MissAnalysisSettings settings, double gap) {
@@ -62,27 +62,30 @@ public final class MissAnalysisDisplay {
         boolean both="both".equals(s.aimMode);
         var parts=new ArrayList<DistanceDisplay.Line>(4);
         int joinColor=PvPOverlayConfig.parseRgb(s.aimJoinColor,0xFFFFFFFF);
-        if (both) {
-            parts.add(base);
-            String join=switch (s.aimJoin) {
-                case "slash" -> " / ";
-                case "pipe" -> " | ";
-                case "comma" -> ", ";
-                case "space" -> " ";
-                case "custom" -> s.aimCustomJoin;
-                default -> " (";
-            };
-            parts.add(literal(join,joinColor,shadow));
-        }
-        parts.add(new DistanceDisplay.Line(both?"":base.prefix(),number,last,suffix,
+        var angleLine=new DistanceDisplay.Line("",number,last,suffix,
                 base.prefixColor(),PvPOverlayConfig.parseRgb(angle.valueColor,0xFFFF5555),
                 PvPOverlayConfig.parseRgb(angle.lastDigitColor,0xFF888888),
-                PvPOverlayConfig.parseRgb(angle.suffixColor,0xFFFFFFFF),shadow));
-        if (both && "parentheses".equals(s.aimJoin)) parts.add(literal(")",joinColor,shadow));
+                PvPOverlayConfig.parseRgb(angle.suffixColor,0xFFFFFFFF),shadow);
+        var blockLine=new DistanceDisplay.Line("",base.number(),base.last(),base.suffix(),
+                base.prefixColor(),base.valueColor(),base.lastColor(),base.suffixColor(),shadow);
+        parts.add(literal(base.prefix(),base.prefixColor(),shadow));
+        if(both){
+            parts.add(s.angleFirst?angleLine:blockLine);
+            parts.add(literal(join(s.aimJoin,s.aimCustomJoin),joinColor,shadow));
+            parts.add(s.angleFirst?blockLine:angleLine);
+            if("parentheses".equals(s.aimJoin))parts.add(literal(")",joinColor,shadow));
+        }else parts.add(angleLine);
         return new RenderLine(List.copyOf(parts));
     }
 
-    private static DistanceDisplay.Line literal(String text,int color,boolean shadow) {
+    public static String join(String mode,String custom){
+        return switch(mode){
+            case "slash" -> " / ";case "pipe" -> " | ";case "comma" -> ", ";
+            case "space" -> " ";case "custom" -> custom;default -> " (";
+        };
+    }
+
+    public static DistanceDisplay.Line literal(String text,int color,boolean shadow) {
         return new DistanceDisplay.Line(text,"","","",color,color,color,color,shadow);
     }
 
@@ -97,8 +100,13 @@ public final class MissAnalysisDisplay {
         }
 
         public void draw(GuiGraphics graphics,Minecraft mc,int x,int y) {
+            draw(graphics,mc,x,y,100);
+        }
+
+        public void draw(GuiGraphics graphics,Minecraft mc,int x,int y,int opacity) {
+            if(opacity<=0)return;
             for (var p:parts) {
-                p.draw(graphics,mc,x,y);
+                (opacity==100?p:p.opacity(opacity)).draw(graphics,mc,x,y);
                 x+=p.width(mc)-(p.shadow()?1:0);
             }
         }
@@ -124,7 +132,7 @@ public final class MissAnalysisDisplay {
         int digitWidth = 0;
         for (int i = 0; i <= 9; i++) digitWidth = Math.max(digitWidth, mc.font.width(Integer.toString(i)));
         int decimals = settings.display.decimals;
-        int numberWidth = mc.font.width("+") + digitWidth * (1 + decimals)
+        int numberWidth = (settings.distanceShowSign?mc.font.width("+"):0) + digitWidth * (1 + decimals)
                 + (decimals > 0 ? mc.font.width(".") : 0);
         int numeric = mc.font.width(example.prefix()) + numberWidth + mc.font.width(example.suffix())
                 + (example.shadow() ? 1 : 0);

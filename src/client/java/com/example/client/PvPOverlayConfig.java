@@ -56,6 +56,7 @@ public class PvPOverlayConfig {
     public DistanceDisplaySettings hitDisplay = new DistanceDisplaySettings();
     public DistanceDisplaySettings takenDisplay = new DistanceDisplaySettings();
     public boolean showJumpReset = true;
+    public JumpResetSettings jumpText = new JumpResetSettings();
     public boolean showHitAnalysis = false;
     public HitAnalysisSettings hitAnalysis = new HitAnalysisSettings();
     public boolean showMissAnalysis = false;
@@ -165,7 +166,9 @@ public class PvPOverlayConfig {
                 MAX_JUMP_RESET_DISPLAY_TICKS
         );
 
-        jumpResetUnitMode = clampInt(jumpResetUnitMode, 0, 4);
+        jumpResetUnitMode = clampInt(jumpResetUnitMode, 0, 5);
+        if (jumpText == null) jumpText = new JumpResetSettings();
+        jumpText.repair();
 
         if (!isValidColorHex(jumpResetPerfectColor)) {
             jumpResetPerfectColor = DEFAULT_JUMP_RESET_PERFECT_COLOR;
@@ -404,6 +407,7 @@ public class PvPOverlayConfig {
         public int borderOpacityPercent = 100;
 
         public int borderRadius = 0;
+        public String alignment = "left";
 
         public int paddingX = 8;
         public int paddingY = 8;
@@ -435,6 +439,7 @@ public class PvPOverlayConfig {
             borderOpacityPercent = clampInt(borderOpacityPercent, 0, 100);
 
             borderRadius = clampInt(borderRadius, 0, 16);
+            alignment = TextAppearance.valid(alignment,new String[]{"left","center","right"},"left");
 
             paddingX = clampInt(paddingX, 0, 32);
             paddingY = clampInt(paddingY, 0, 32);

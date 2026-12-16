@@ -9,6 +9,10 @@ public final class MissAnalysisSettings {
     public int extraBlocks = DEFAULT_EXTRA_BLOCKS;
     public boolean playersOnly = true;
     public boolean showNoTarget = true;
+    public String genericLabel="";
+    public boolean genericOwnColor=false,distanceShowSign=true,angleFirst=false;
+    public String genericColor="#FF5555";
+    public TextAppearance appearance=new TextAppearance();
     public boolean aimEnabled = true;
     public int aimToleranceTenths = DEFAULT_AIM_TENTHS;
     public DistanceDisplaySettings aimDisplay = defaultDisplay();
@@ -44,11 +48,16 @@ public final class MissAnalysisSettings {
         aimJoin = "parentheses";
         aimCustomJoin = "";
         aimJoinColor = "#FFFFFF";
+        angleFirst=false;
     }
 
     public double aimTolerance() { return aimToleranceTenths / 10.0; }
 
     public void repair() {
+        genericLabel=DistanceDisplaySettings.sanitize(genericLabel,32);
+        genericColor=PvPOverlayConfig.normalizeColorHex(genericColor,"#FF5555");
+        if(appearance==null)appearance=new TextAppearance();
+        appearance.repair();
         displayTicks = Math.max(1, Math.min(20, displayTicks));
         extraBlocks = Math.max(1, Math.min(3, extraBlocks));
         if (display == null) display = defaultDisplay();

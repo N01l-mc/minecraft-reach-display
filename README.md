@@ -2,7 +2,7 @@
 
 A lightweight, client-side Minecraft Fabric mod for analysing PvP and customising the way combat feedback is displayed. Designed for players who want to understand their attacks, positioning and jump reset timing without changing vanilla combat mechanics.
 
-**Minecraft 1.21.11 · Fabric · Java 21 · Version 1.2.8**
+**Minecraft 1.21.11 · Fabric · Java 21 · Version 1.2.9**
 
 ## Features
 
@@ -30,7 +30,7 @@ Get immediate feedback on jump timing:
 
 The module matches jump-key presses to the transition to `hurtTime == 9` following entity-caused damage. Environmental damage such as falling does not qualify on its own.
 
-Configure the matching window (0–10 ticks, default 6), display duration (1–20 ticks, default 10), sprint requirement, timing labels, units and colours.
+Configure the matching window (0–10 ticks, default 6), display duration (1–20 ticks, default 10), sprint requirement, timing labels, prefixes, separators, units, signs, shadows and independent colours.
 
 This is a timing estimate, not proof of a successful knockback reduction. At the usual 20 ticks per second, one tick corresponds to approximately 50 ms.
 
@@ -48,7 +48,7 @@ Classifies attacks using the attack decisions already calculated by the vanilla 
 
 Optionally display the attack charge percentage with 0–4 decimal places. The charge percentage represents attack cooldown progress, not the percentage of damage dealt.
 
-Attack labels, prefixes, colours, shadows and display duration can be customised. Special weapon attacks are not classified as ordinary melee attacks when their behaviour cannot be determined reliably.
+Attack labels, prefixes, charge colours, units, separators, shadows and display duration can be customised; charge-only display is supported. Special weapon attacks are not classified as ordinary melee attacks when their behaviour cannot be determined reliably.
 
 ### Miss Analysis
 
@@ -87,17 +87,20 @@ Make the overlay fit your own HUD instead of adapting your HUD to the overlay.
 - Drag modules/groups together to group them.
 - Use the right-click menu to change group settings, reorder modules or remove them from a group.
 - Undo layout actions using the **Undo** button.
-- Configure group scaling, padding, line spacing, background and border.
+- Configure group scaling, padding, line spacing, text alignment, background, border and corner radius. Preview the group in its settings.
 - Optionally hide a group while the player list (Tab) is held.
 - Preserve group settings when a module is temporarily disabled.
 
 ### Appearance
 
-- Independent display settings for Hit, Taken, Distance Miss and Aim Miss.
+- Independent display settings for every module.
 - Custom text, abbreviations, separators, suffixes and units.
-- Live previews in distance text configuration screens.
+- Live previews in module and group configuration screens.
 - RGB colour picker with direct hexadecimal input and opacity controls for group appearance.
-- Stable text-width reservations to minimise layout shifts when values change.
+- Optional stable text-width reservations to minimise layout shifts when values change.
+- Per-module text opacity and configurable idle placeholders or hiding.
+- Optional expiration of Hit and Taken values; persistent by default.
+- Independent text and module reset actions with confirmation.
 - Scrollable settings menus and confirmation prompts for resets.
 
 ### Force Main Hand
@@ -184,7 +187,7 @@ To launch the development client:
 ./gradlew runClient
 ```
 
-Client-specific Java code resides in `src/client/java/`. Translations are in `src/main/resources/assets/pvp-overlay/lang/`.
+Client-specific Java code resides in `../../../../../../../Downloads/PvP-Overlay-1.2.9/src/client/java`. Translations are in `src/main/resources/assets/pvp-overlay/lang/`.
 
 ## License
 

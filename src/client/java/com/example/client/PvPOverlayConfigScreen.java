@@ -21,7 +21,7 @@ public class PvPOverlayConfigScreen extends OverlaySettingsScreen {
         moduleRow("button.pvp-overlay.show_hit", TestModClient::isShowHit,
                 TestModClient::toggleShowHit,
                 () -> Minecraft.getInstance().setScreen(new DistanceConfigScreen(this, PvPOverlayConfig.MODULE_HIT)),
-                Component.translatable("screen.pvp-overlay.distance_config.hit"), null);
+                Component.translatable("screen.pvp-overlay.distance_config.hit"), Component.translatable("tooltip.pvp-overlay.hit"));
         moduleRow("button.pvp-overlay.show_taken", TestModClient::isShowTaken,
                 TestModClient::toggleShowTaken,
                 () -> Minecraft.getInstance().setScreen(new DistanceConfigScreen(this, PvPOverlayConfig.MODULE_TAKEN)),
@@ -30,7 +30,7 @@ public class PvPOverlayConfigScreen extends OverlaySettingsScreen {
         moduleRow("button.pvp-overlay.show_jump_reset", TestModClient::isShowJumpReset,
                 TestModClient::toggleShowJumpReset,
                 () -> Minecraft.getInstance().setScreen(new JumpResetConfigScreen(this)),
-                Component.translatable("screen.pvp-overlay.jump_reset_config.title"), null);
+                Component.translatable("screen.pvp-overlay.jump_reset_config.title"), Component.translatable("tooltip.pvp-overlay.jump_reset"));
 
         moduleRow("button.pvp-overlay.show_hit_analysis", TestModClient::isShowHitAnalysis,
                 TestModClient::toggleShowHitAnalysis,
@@ -86,7 +86,7 @@ public class PvPOverlayConfigScreen extends OverlaySettingsScreen {
 
     private static class InfoIconWidget extends AbstractWidget {
         public InfoIconWidget(int x, int y, int width, int height, Component tooltip) {
-            super(x, y, width, height, Component.literal("Info"));
+            super(x, y, width, height, Component.translatable("label.pvp-overlay.info"));
             this.setTooltip(Tooltip.create(tooltip));
         }
 

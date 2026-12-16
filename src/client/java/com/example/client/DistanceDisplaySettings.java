@@ -10,7 +10,7 @@ public final class DistanceDisplaySettings {
 
     public static final String[] PREFIX_OPTIONS = {"standard", "short", "upper", "lower", "none", "custom"};
     public static final String[] SUFFIX_OPTIONS = {"standard", "lower", "capital", "singular", "singular_capital", "b", "B", "none", "custom"};
-    public static final String[] SEPARATOR_OPTIONS = {"colon", "equals", "pipe", "dash", "space", "none"};
+    public static final String[] SEPARATOR_OPTIONS = {"colon", "equals", "pipe", "dash", "space", "none", "custom"};
     private static final Set<String> PREFIX_VALUES = Set.of(PREFIX_OPTIONS);
     private static final Set<String> SUFFIX_VALUES = Set.of(SUFFIX_OPTIONS);
     private static final Set<String> SEPARATOR_VALUES = Set.of(SEPARATOR_OPTIONS);
@@ -18,6 +18,9 @@ public final class DistanceDisplaySettings {
     public String prefixMode = "standard";
     public String customPrefix = "";
     public String separatorMode = "colon";
+    public String customSeparator = "";
+    public TextAppearance appearance = new TextAppearance();
+    public int expireTicks = 0;
     public String suffixMode = "standard";
     public String customSuffix = "";
     public boolean spaceBeforeSuffix = true;
@@ -42,6 +45,10 @@ public final class DistanceDisplaySettings {
         prefixMode = valid(prefixMode, PREFIX_VALUES, "standard");
         suffixMode = valid(suffixMode, SUFFIX_VALUES, "standard");
         separatorMode = valid(separatorMode, SEPARATOR_VALUES, "colon");
+        if (appearance == null) appearance = new TextAppearance();
+        appearance.repair();
+        expireTicks = Math.max(0, Math.min(20, expireTicks));
+        customSeparator = sanitize(customSeparator, SUFFIX_LIMIT);
         customPrefix = sanitize(customPrefix, PREFIX_LIMIT);
         customSuffix = sanitize(customSuffix, SUFFIX_LIMIT);
         decimals = Math.max(0, Math.min(4, decimals));
@@ -79,14 +86,7 @@ public final class DistanceDisplaySettings {
     }
 
     public String separator() {
-        return switch (separatorMode) {
-            case "equals" -> " = ";
-            case "pipe" -> " | ";
-            case "dash" -> " - ";
-            case "space" -> " ";
-            case "none" -> "";
-            default -> ": ";
-        };
+        return TextAppearance.separator(separatorMode,customSeparator);
     }
 
     public String formatNumber(double distance) {
