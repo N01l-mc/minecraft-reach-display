@@ -13,6 +13,7 @@ public final class HitAnalysisSettings {
 
     public int displayTicks = DEFAULT_DISPLAY_TICKS;
     public boolean showCooldown = false;
+    public int cooldownDecimals = 0;
     public boolean shadow = false;
     public String prefixMode = "standard";
     public String customPrefix = "";
@@ -25,6 +26,7 @@ public final class HitAnalysisSettings {
 
     public void repair() {
         displayTicks = Math.max(MIN_DISPLAY_TICKS, Math.min(MAX_DISPLAY_TICKS, displayTicks));
+        cooldownDecimals = Math.max(0, Math.min(4, cooldownDecimals));
         if (prefixMode == null || !PREFIX_MODES.contains(prefixMode)) prefixMode = "standard";
         customPrefix = DistanceDisplaySettings.sanitize(customPrefix, LABEL_LIMIT).strip();
         prefixColor = PvPOverlayConfig.normalizeColorHex(prefixColor, "#FFFFFF");

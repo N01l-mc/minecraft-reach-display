@@ -33,13 +33,22 @@ public class TestModClient implements ClientModInitializer {
     private static double takenDistance = Double.NaN;
 
     private static HitAnalysis.Kind lastHitAnalysis;
-    private static int lastHitCooldown = -1;
+    private static double lastHitCooldown = -1;
     private static long lastHitAnalysisTick = -1;
     private static HitAnalysisDisplay.Line hitAnalysisLineCache;
     private static long hitAnalysisLineTick = -1;
     private static net.minecraft.client.gui.Font hitAnalysisWidthFont;
     private static long hitAnalysisWidthTick = -1;
     private static int hitAnalysisWidth;
+
+    private static double lastMissGap = Double.NaN;
+    private static boolean lastGenericMiss = false;
+    private static long lastMissTick = -1;
+    private static DistanceDisplay.Line missLineCache;
+    private static long missLineTick = -1;
+    private static net.minecraft.client.gui.Font missWidthFont;
+    private static long missWidthTick = -1;
+    private static int missWidth;
 
     private static String jumpResetText = "-";
     private static int jumpResetColor = 0xFFFFFFFF;
@@ -87,6 +96,7 @@ public class TestModClient implements ClientModInitializer {
 
             updateJumpReset(client);
             expireHitAnalysis();
+            expireMissAnalysis();
             if (pendingSaveTick >= 0 && (clientTickCounter >= pendingSaveTick ||
                     previousScreen != client.screen)) {
                 flushPendingConfigSave();
@@ -148,6 +158,8 @@ public class TestModClient implements ClientModInitializer {
         previousHurtTime = 0;
         clearJumpResetState();
         clearHitAnalysisState();
+        clearMissResult();
+        MissAnalysisHooks.clear();
         hitDistance = Double.NaN;
         takenDistance = Double.NaN;
     }
@@ -419,7 +431,8 @@ public class TestModClient implements ClientModInitializer {
                 || !isHitAnalysisActive() || kind == null) return;
         synchronizeCombatSession(client);
         lastHitAnalysis = kind;
-        lastHitCooldown = HitAnalysis.cooldownPercent(cooldownScale);
+        lastHitCooldown = Float.isFinite(cooldownScale)
+                ? Math.max(0.0, Math.min(100.0, (double) cooldownScale * 100.0)) : -1;
         lastHitAnalysisTick = clientTickCounter;
         hitAnalysisLineCache = null;
     }
@@ -454,6 +467,79 @@ public class TestModClient implements ClientModInitializer {
             hitAnalysisWidthTick = clientTickCounter;
         }
         return Math.max(hitAnalysisWidth, getHitAnalysisLine().width(minecraft));
+    }
+
+    public static boolean isShowMissAnalysis() {
+        return CONFIG.showMissAnalysis;
+    }
+
+    public static boolean isMissAnalysisActive() {
+        return CONFIG.overlayEnabled && CONFIG.showMissAnalysis;
+    }
+
+    public static MissAnalysisSettings getMissAnalysisSettings() {
+        return CONFIG.missAnalysis;
+    }
+
+    public static void toggleShowMissAnalysis() {
+        CONFIG.showMissAnalysis = !CONFIG.showMissAnalysis;
+        clearMissResult();
+        MissAnalysisHooks.clear();
+        CONFIG.ensureEnabledModulesHaveGroups();
+        saveConfig();
+    }
+
+    public static void missAnalysisSettingsChanged() {
+        CONFIG.missAnalysis.repair();
+        clearMissResult();
+        missWidthFont = null;
+        scheduleConfigSave();
+    }
+
+    public static void resetMissAnalysisSettings() {
+        CONFIG.missAnalysis = new MissAnalysisSettings();
+        missAnalysisSettingsChanged();
+        saveConfig();
+    }
+
+    public static void recordMissAnalysis(double gap, boolean genericMiss) {
+        Minecraft client = Minecraft.getInstance();
+        if (!client.isSameThread() || client.player == null || client.level == null
+                || !isMissAnalysisActive()) return;
+        synchronizeCombatSession(client);
+        lastMissGap = gap;
+        lastGenericMiss = genericMiss;
+        lastMissTick = clientTickCounter;
+        missLineCache = null;
+    }
+
+    public static void clearMissResult() {
+        lastMissGap = Double.NaN;
+        lastGenericMiss = false;
+        lastMissTick = -1;
+        missLineCache = null;
+    }
+
+    private static void expireMissAnalysis() {
+        if (lastMissTick >= 0 && clientTickCounter - lastMissTick >= CONFIG.missAnalysis.displayTicks)
+            clearMissResult();
+    }
+
+    private static DistanceDisplay.Line getMissAnalysisLine() {
+        if (missLineCache == null || clientTickCounter - missLineTick >= 20) {
+            missLineCache = MissAnalysisDisplay.line(CONFIG.missAnalysis, lastMissGap, lastGenericMiss);
+            missLineTick = clientTickCounter;
+        }
+        return missLineCache;
+    }
+
+    private static int getMissAnalysisStableWidth(Minecraft minecraft) {
+        if (missWidthFont != minecraft.font || clientTickCounter - missWidthTick >= 20) {
+            missWidth = MissAnalysisDisplay.stableWidth(minecraft, CONFIG.missAnalysis);
+            missWidthFont = minecraft.font;
+            missWidthTick = clientTickCounter;
+        }
+        return Math.max(missWidth, getMissAnalysisLine().width(minecraft));
     }
 
     public static boolean isOverlayEnabled() {
@@ -513,6 +599,8 @@ public class TestModClient implements ClientModInitializer {
     public static void toggleOverlayEnabled() {
         CONFIG.overlayEnabled = !CONFIG.overlayEnabled;
         clearHitAnalysisState();
+        clearMissResult();
+        MissAnalysisHooks.clear();
         saveConfig();
     }
 
@@ -733,6 +821,7 @@ public class TestModClient implements ClientModInitializer {
         group.modules.add(PvPOverlayConfig.MODULE_TAKEN);
         group.modules.add(PvPOverlayConfig.MODULE_JUMP_RESET);
         if (CONFIG.showHitAnalysis) group.modules.add(PvPOverlayConfig.MODULE_HIT_ANALYSIS);
+        if (CONFIG.showMissAnalysis) group.modules.add(PvPOverlayConfig.MODULE_MISS_ANALYSIS);
 
         CONFIG.overlayGroups.add(group);
 
@@ -930,6 +1019,12 @@ public class TestModClient implements ClientModInitializer {
         switch (moduleId) {
             case PvPOverlayConfig.MODULE_HIT, PvPOverlayConfig.MODULE_TAKEN ->
                     getDistanceLine(moduleId).draw(graphics, minecraft, x, y);
+            case PvPOverlayConfig.MODULE_MISS_ANALYSIS -> {
+                DistanceDisplay.Line line = editorMode && lastMissTick < 0
+                        ? MissAnalysisDisplay.line(CONFIG.missAnalysis, 0.142, false)
+                        : getMissAnalysisLine();
+                line.draw(graphics, minecraft, x, y);
+            }
             case PvPOverlayConfig.MODULE_HIT_ANALYSIS -> {
                 HitAnalysisDisplay.Line line = editorMode && lastHitAnalysis == null
                         ? HitAnalysisDisplay.line(CONFIG.hitAnalysis, HitAnalysis.Kind.SPRINT, 100)
@@ -959,7 +1054,8 @@ public class TestModClient implements ClientModInitializer {
         for (String module : visibleModules) {
             if (((PvPOverlayConfig.MODULE_HIT.equals(module) || PvPOverlayConfig.MODULE_TAKEN.equals(module))
                     && getDistanceDisplaySettings(module).shadow)
-                    || (PvPOverlayConfig.MODULE_HIT_ANALYSIS.equals(module) && CONFIG.hitAnalysis.shadow)) {
+                    || (PvPOverlayConfig.MODULE_HIT_ANALYSIS.equals(module) && CONFIG.hitAnalysis.shadow)
+                    || (PvPOverlayConfig.MODULE_MISS_ANALYSIS.equals(module) && CONFIG.missAnalysis.display.shadow)) {
                 fontHeight++;
                 break;
             }
@@ -1028,6 +1124,7 @@ public class TestModClient implements ClientModInitializer {
             case PvPOverlayConfig.MODULE_TAKEN -> CONFIG.showTaken;
             case PvPOverlayConfig.MODULE_JUMP_RESET -> CONFIG.showJumpReset;
             case PvPOverlayConfig.MODULE_HIT_ANALYSIS -> CONFIG.showHitAnalysis;
+            case PvPOverlayConfig.MODULE_MISS_ANALYSIS -> CONFIG.showMissAnalysis;
             default -> false;
         };
     }
@@ -1038,6 +1135,7 @@ public class TestModClient implements ClientModInitializer {
             case PvPOverlayConfig.MODULE_TAKEN -> Component.translatable("overlay.pvp-overlay.taken").getString();
             case PvPOverlayConfig.MODULE_JUMP_RESET -> Component.translatable("overlay.pvp-overlay.jump_reset").getString();
             case PvPOverlayConfig.MODULE_HIT_ANALYSIS -> Component.translatable("overlay.pvp-overlay.hit_analysis").getString();
+            case PvPOverlayConfig.MODULE_MISS_ANALYSIS -> Component.translatable("overlay.pvp-overlay.miss_analysis.module").getString();
             default -> moduleId;
         };
     }
@@ -1046,6 +1144,7 @@ public class TestModClient implements ClientModInitializer {
         return switch (moduleId) {
             case PvPOverlayConfig.MODULE_HIT, PvPOverlayConfig.MODULE_TAKEN -> getDistanceLine(moduleId).width(minecraft);
             case PvPOverlayConfig.MODULE_HIT_ANALYSIS -> getHitAnalysisStableWidth(minecraft);
+            case PvPOverlayConfig.MODULE_MISS_ANALYSIS -> getMissAnalysisStableWidth(minecraft);
             case PvPOverlayConfig.MODULE_JUMP_RESET -> Math.max(
                     minecraft.font.width(jumpResetFullText()),
                     getJumpResetStableTextWidth(minecraft)
@@ -1336,12 +1435,17 @@ public class TestModClient implements ClientModInitializer {
         return switch (moduleId) {
             case PvPOverlayConfig.MODULE_HIT -> CONFIG.hitDisplay;
             case PvPOverlayConfig.MODULE_TAKEN -> CONFIG.takenDisplay;
+            case PvPOverlayConfig.MODULE_MISS_ANALYSIS -> CONFIG.missAnalysis.display;
             default -> throw new IllegalArgumentException("Not a distance module: " + moduleId);
         };
     }
 
     public static void distanceDisplayChanged(String moduleId) {
         getDistanceDisplaySettings(moduleId).repair();
+        if (PvPOverlayConfig.MODULE_MISS_ANALYSIS.equals(moduleId)) {
+            missLineCache = null;
+            missWidthFont = null;
+        }
         scheduleConfigSave();
     }
 
@@ -1349,6 +1453,11 @@ public class TestModClient implements ClientModInitializer {
         switch (moduleId) {
             case PvPOverlayConfig.MODULE_HIT -> CONFIG.hitDisplay = new DistanceDisplaySettings();
             case PvPOverlayConfig.MODULE_TAKEN -> CONFIG.takenDisplay = new DistanceDisplaySettings();
+            case PvPOverlayConfig.MODULE_MISS_ANALYSIS -> {
+                CONFIG.missAnalysis.display = MissAnalysisSettings.defaultDisplay();
+                missLineCache = null;
+                missWidthFont = null;
+            }
             default -> throw new IllegalArgumentException("Not a distance module: " + moduleId);
         }
         saveConfig();

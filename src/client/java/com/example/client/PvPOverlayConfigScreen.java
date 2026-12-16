@@ -38,6 +38,12 @@ public class PvPOverlayConfigScreen extends OverlaySettingsScreen {
                 Component.translatable("screen.pvp-overlay.hit_analysis_config.title"),
                 Component.translatable("tooltip.pvp-overlay.hit_analysis"));
 
+        moduleRow("button.pvp-overlay.show_miss_analysis", TestModClient::isShowMissAnalysis,
+                TestModClient::toggleShowMissAnalysis,
+                () -> Minecraft.getInstance().setScreen(new MissAnalysisConfigScreen(this)),
+                Component.translatable("screen.pvp-overlay.miss_analysis_config.title"),
+                Component.translatable("tooltip.pvp-overlay.miss_analysis"));
+
         row((x,y,w) -> {
             Button b = button(mainHandText(), x,y,w-18, () -> {
                 TestModClient.cycleForcedOtherPlayerMainHand();

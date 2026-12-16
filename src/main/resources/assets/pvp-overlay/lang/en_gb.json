@@ -132,5 +132,20 @@
   "option.pvp-overlay.hit_analysis.prefix.standard": "Standard",
   "option.pvp-overlay.hit_analysis.prefix.none": "None",
   "option.pvp-overlay.hit_analysis.prefix.custom": "Custom",
-  "label.pvp-overlay.hit_analysis.custom_label": "Custom text: %s (optional)"
+  "label.pvp-overlay.hit_analysis.custom_label": "Custom text: %s (optional)",
+  "overlay.pvp-overlay.miss_analysis": "Distance Miss",
+  "overlay.pvp-overlay.miss_analysis.module": "Miss Analysis",
+  "overlay.pvp-overlay.miss_analysis.generic": "Miss",
+  "overlay.pvp-overlay.distance.miss_analysis.short": "M",
+  "overlay.pvp-overlay.distance.miss_analysis.upper": "DISTANCE MISS",
+  "overlay.pvp-overlay.distance.miss_analysis.lower": "distance miss",
+  "button.pvp-overlay.show_miss_analysis": "Show Miss Analysis",
+  "screen.pvp-overlay.miss_analysis_config.title": "Miss Analysis Config",
+  "screen.pvp-overlay.distance_config.miss_analysis": "Distance Miss Text Settings",
+  "tooltip.pvp-overlay.miss_analysis": "After a swing, estimates the extra distance to the first visible hitbox along the previous vanilla view ray. Uses the current client attack range, not a server hit confirmation. No targets behind blocks, no aim changes. Sideways misses will be added later.",
+  "button.pvp-overlay.miss_analysis.players_only": "Players Only",
+  "button.pvp-overlay.miss_analysis.generic": "Show Miss Without Distance",
+  "slider.pvp-overlay.miss_analysis.extra_blocks": "Extra Search Range (blocks): %s",
+  "label.pvp-overlay.miss_analysis.extra_blocks": "Extra Search Range",
+  "button.pvp-overlay.hit_analysis.cooldown_decimals": "Charge Decimal Places"
 }

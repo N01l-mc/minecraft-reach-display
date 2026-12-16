@@ -25,10 +25,11 @@ public final class HitAnalysisDisplay {
         return value.isEmpty() ? "" : value + ": ";
     }
 
-    public static Line line(HitAnalysisSettings settings, HitAnalysis.Kind kind, int cooldown) {
+    public static Line line(HitAnalysisSettings settings, HitAnalysis.Kind kind, double cooldown) {
         String value = kind == null ? "-" : label(settings, kind);
-        if (kind != null && settings.showCooldown && cooldown >= 0) {
-            value += " (" + cooldown + "%)";
+        if (kind != null && settings.showCooldown && Double.isFinite(cooldown) && cooldown >= 0) {
+            value += " (" + String.format(java.util.Locale.US, "%." + settings.cooldownDecimals + "f",
+                    Math.min(100.0, cooldown)) + "%)";
         }
         int color = kind == null ? 0xFFFFFFFF
                 : PvPOverlayConfig.parseRgb(settings.style(kind).color, 0xFFFFFFFF);
@@ -43,7 +44,8 @@ public final class HitAnalysisDisplay {
             maxDigit = Math.max(maxDigit, minecraft.font.width(Integer.toString(i)));
         }
         int cooldownWidth = settings.showCooldown
-                ? minecraft.font.width(" (%)") + 3 * maxDigit : 0;
+                ? minecraft.font.width(" (%)") + (3 + settings.cooldownDecimals) * maxDigit
+                    + (settings.cooldownDecimals > 0 ? minecraft.font.width(".") : 0) : 0;
         for (HitAnalysis.Kind kind : HitAnalysis.Kind.values()) {
             longest = Math.max(longest, minecraft.font.width(label(settings, kind)) + cooldownWidth);
         }

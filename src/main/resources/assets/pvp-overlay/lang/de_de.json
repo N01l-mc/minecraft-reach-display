@@ -132,5 +132,20 @@
   "option.pvp-overlay.hit_analysis.prefix.standard": "Standard",
   "option.pvp-overlay.hit_analysis.prefix.none": "Keiner",
   "option.pvp-overlay.hit_analysis.prefix.custom": "Benutzerdefiniert",
-  "label.pvp-overlay.hit_analysis.custom_label": "Eigener Text: %s (optional)"
+  "label.pvp-overlay.hit_analysis.custom_label": "Eigener Text: %s (optional)",
+  "overlay.pvp-overlay.miss_analysis": "Distanzfehler",
+  "overlay.pvp-overlay.miss_analysis.module": "Fehlschlaganalyse",
+  "overlay.pvp-overlay.miss_analysis.generic": "Fehlschlag",
+  "overlay.pvp-overlay.distance.miss_analysis.short": "D",
+  "overlay.pvp-overlay.distance.miss_analysis.upper": "DISTANZFEHLER",
+  "overlay.pvp-overlay.distance.miss_analysis.lower": "distanzfehler",
+  "button.pvp-overlay.show_miss_analysis": "Fehlschlaganalyse anzeigen",
+  "screen.pvp-overlay.miss_analysis_config.title": "Fehlschlaganalyse-Konfiguration",
+  "screen.pvp-overlay.distance_config.miss_analysis": "Distanzfehler-Text einstellen",
+  "tooltip.pvp-overlay.miss_analysis": "Schätzt nach einem Schlag den zusätzlichen Abstand zur ersten sichtbaren Hitbox entlang des letzten Vanilla-Blickstrahls. Verwendet die aktuelle clientseitige Angriffsreichweite und bestätigt keine Treffer auf dem Server. Keine Ziele hinter Blöcken, keine Zielkorrektur. Seitliche Fehlschläge folgen später.",
+  "button.pvp-overlay.miss_analysis.players_only": "Nur Spieler*innen",
+  "button.pvp-overlay.miss_analysis.generic": "Fehlschlag ohne Distanz anzeigen",
+  "slider.pvp-overlay.miss_analysis.extra_blocks": "Zus. Reichweite (Blöcke): %s",
+  "label.pvp-overlay.miss_analysis.extra_blocks": "Zusätzliche Suchreichweite",
+  "button.pvp-overlay.hit_analysis.cooldown_decimals": "Aufladungs-Nachkommastellen"
 }

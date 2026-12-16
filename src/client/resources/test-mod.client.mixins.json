@@ -9,7 +9,9 @@
     "AvatarMixin",
     "MinecraftHitAnalysisMixin",
     "PlayerHitAnalysisMixin",
-    "LocalPlayerHitAnalysisMixin"
+    "LocalPlayerHitAnalysisMixin",
+    "MinecraftMissAnalysisMixin",
+    "LocalPlayerMissAnalysisMixin"
   ],
   "injectors": {
     "defaultRequire": 1

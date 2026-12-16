@@ -26,6 +26,11 @@ public final class HitAnalysisConfigScreen extends OverlaySettingsScreen {
                 TestModClient::toggleShowHitAnalysis);
         actionRow(() -> toggleText("button.pvp-overlay.hit_analysis.cooldown", s.showCooldown),
                 () -> {s.showCooldown = !s.showCooldown; changed();});
+        if (s.showCooldown) {
+            actionRow(() -> Component.translatable("button.pvp-overlay.hit_analysis.cooldown_decimals")
+                    .append(": " + s.cooldownDecimals),
+                    () -> {s.cooldownDecimals = (s.cooldownDecimals + 1) % 5; changed();});
+        }
         actionRow(() -> toggleText("button.pvp-overlay.distance.shadow", s.shadow),
                 () -> {s.shadow = !s.shadow; changed();});
         sliderRow("slider.pvp-overlay.hit_analysis.display_ticks",
